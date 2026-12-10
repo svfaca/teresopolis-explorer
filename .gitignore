@@ -1,0 +1,26 @@
+# Dependências e builds
+node_modules/
+dist/
+build/
+.cache/
+.parcel-cache/
+.vite/
+coverage/
+
+# Python (pipeline de dados)
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Logs e ambiente
+*.log
+npm-debug.log*
+.env
+.env.*
+
+# Sistema/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
