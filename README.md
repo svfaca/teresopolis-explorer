@@ -4,7 +4,7 @@ Mapa 3D navegável de Teresópolis (RJ), construído com Three.js a partir de da
 
 ## Visão
 
-O projeto começa pelo **Campus Alto do UNIFESO**, com terreno real, prédios georreferenciados e ruas acompanhando o relevo. A ideia é expandir aos poucos para o resto da cidade e seus pontos turísticos, começando pelo **Mirante do Soberbo**, de onde se vê o **Dedo de Deus** e as montanhas da Serra dos Órgãos numa vista de média distância, mantendo a mesma base de dados reais.
+O projeto começa pelo **Campus Alto do UNIFESO**, com terreno real, prédios georreferenciados e ruas acompanhando o relevo. A ideia é expandir aos poucos para o resto da cidade e seus pontos turísticos, começando pelo **Mirante do Soberbo**, de onde se vê o **Dedo de Deus** e as montanhas da Serra dos Órgãos numa vista de média distância, mantendo a mesma base de dados reais. Outro ponto previsto é a **Feirinha do Alto (Feirarte)**, a feira de artesanato e roupas de frio no bairro do Alto, perto do campus.
 
 ## Princípios
 
