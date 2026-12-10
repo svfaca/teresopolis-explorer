@@ -15,15 +15,16 @@ O projeto começa pelo **Campus Alto do UNIFESO**, com terreno real, prédios ge
 
 ## Estado
 
-**Versão 4 publicada** em `index.html` (arquivo único, funciona offline): https://svfaca.github.io/teresopolis-explorer/
+**Versão 5 publicada** em `index.html` (arquivo único, funciona offline): https://svfaca.github.io/teresopolis-explorer/
 
-- Campus Alto do UNIFESO em 3D com terreno **Copernicus GLO-30 refinado pelas curvas de nível de 10 m do IBGE** (validação cruzada: RMS frente às curvas de 7,9 m para 5,2 m; pontos cotados independentes 4,3 → 4,4 m). TOPODATA (terreno da v3) e GLO-30 puro ficam como comparação em *Camadas → Terreno*.
-- Vias do OpenStreetMap num raio de 1,6 km acompanhando o relevo; rótulos da R. Sebastião Lacerda, R. Maranhão, Av. Alberto Torres e Av. Oliveira Botelho; marcador do CESO.
-- Painel **Ruas** com o perfil (subida/descida, %) de cada rua, comparando os modelos de elevação com as curvas do IBGE. A R. Maranhão aparece íngreme (≈ 8–12 % em média, até ~19 % em frente ao CESO).
-- Vistas predefinidas, incluindo **Vista Oliveira Botelho**; camada opcional com as curvas de 10 m do IBGE; exportação GLB.
-- Limite: o relevo tem resolução de ≈ 30 m. Rampas curtas, de quarteirão, podem não aparecer. As alturas dos prédios são estimadas e marcadas como tal.
+A v4 continua disponível em [v4.html](https://svfaca.github.io/teresopolis-explorer/v4.html).
 
-Próximos passos: Campus Quinta do Paraíso e pontos turísticos (Mirante do Soberbo, Feirinha do Alto, Calçada da Fama).
+- **Novo na v5: imagem real no terreno.** A superfície padrão é a **ortofoto do IBGE — Projeto RJ25** (folha 2716-3-SO, 1 m de resolução, voo de jul/2006; dado público do IBGE). Há uma alternativa mais recente, **Copernicus Sentinel-2 L2A** (20/08/2026, 10 m; aberta, "contém dados Copernicus Sentinel modificados (2026)"). O botão **🛰 Imagem** e o menu *Camadas → Superfície do terreno* alternam entre as imagens e o visual de relevo sombreado da v4.
+- As imagens foram georreferenciadas em EPSG:31983, nas mesmas grades do terreno. O alinhamento com as vias e os prédios do OSM foi medido em ≈ 1–2,5 m, dentro da exatidão declarada da ortofoto (3–7 m); nenhuma correção foi aplicada. A fonte, a data, a resolução e a licença de cada imagem aparecem no painel **Dados**.
+- Mantém tudo da v4: terreno Copernicus GLO-30 refinado pelas curvas de nível de 10 m do IBGE; vias do OSM num raio de 1,6 km; rótulos da R. Sebastião Lacerda, R. Maranhão, Av. Alberto Torres e Av. Oliveira Botelho; CESO; painel **Ruas**; vistas predefinidas; exportação GLB.
+- Limites: a ortofoto é de **2006**, então o que foi construído depois não aparece nela. O Sentinel-2 é recente, mas com 10 m só mostra quadras e matas. A imagem fica colada num terreno de ≈ 30 m, então prédios e árvores da foto aparecem achatados. O relevo tem resolução de ≈ 30 m, e rampas curtas, de quarteirão, podem não aparecer. As alturas dos prédios são estimadas e marcadas como tal.
+
+Próximos passos: vegetação, andares dos prédios do OSM, largura das vias e calçadas, e o letreiro; depois o Campus Quinta do Paraíso e os pontos turísticos (Mirante do Soberbo, Feirinha do Alto, Calçada da Fama).
 
 ## Fontes de dados
 
@@ -31,3 +32,4 @@ Próximos passos: Campus Quinta do Paraíso e pontos turísticos (Mirante do Sob
 - IBGE: Base Cartográfica Contínua BC25_RJ (curvas de nível e pontos cotados) e MDE RJ25.
 - TOPODATA, INPE, folha 22S435ZN (derivado do SRTM), usado como comparação.
 - OpenStreetMap © colaboradores do OpenStreetMap, licença ODbL.
+- Imagem: IBGE — Ortofotomosaico 1:25.000 do Projeto RJ25 (ortofoto de 2006), dado público · contém dados Copernicus Sentinel modificados (2026).
