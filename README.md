@@ -15,9 +15,10 @@ O projeto começa pelo **Campus Alto do UNIFESO**, com terreno real, prédios ge
 
 ## Estado
 
-**Versão 8 publicada** em `index.html` (arquivo único, funciona offline): https://svfaca.github.io/teresopolis-explorer/
+**Versão 9 publicada** em `index.html`: https://svfaca.github.io/teresopolis-explorer/
 
 Versões anteriores:
+- [v8](https://svfaca.github.io/teresopolis-explorer/v8.html): fachadas procedurais dos blocos do campus.
 - [v7](https://svfaca.github.io/teresopolis-explorer/v7.html): prédios do campus e ruas próximas.
 - [v6](https://svfaca.github.io/teresopolis-explorer/v6.html): vegetação.
 - [v5](https://svfaca.github.io/teresopolis-explorer/v5.html): imagem real no terreno (ortofoto IBGE 2006 e Sentinel-2 2026).
@@ -33,6 +34,14 @@ O que mudou desde a v5:
   - Larguras das ruas próximas **medidas na ortofoto** IBGE 2006, com incerteza de ±2 m. Calçadas só onde o OSM tem a tag, com largura assumida.
   - Cada prédio tem um popup com a origem da pegada, os andares e a altura, com a fonte indicada.
 - **v8, fachadas procedurais** nos 6 blocos do campus, num **estilo aproximado tirado de referência visual** (capturas do Google Street View). As texturas são desenhadas por código: reboco branco, pilastras cinza-escuro, faixas de janelas em fita e marquise no térreo; blocos 1 e 3 em cinza-escuro com terraços escalonados. **Nenhuma imagem de terceiros foi incorporada**, e a atribuição de estilo a cada bloco não está confirmada. Os popups dizem "fachada: estilo aproximado a partir de referência visual (Street View, não incorporada)".
+- **v9, Google Photorealistic 3D Tiles via Cesium ion.**
+  - O modo **Fotorrealista (Google 3D)** mostra a malha 3D fotográfica do Google (Cesium ion, asset 2275207), carregada com a biblioteca `3d-tiles-renderer`. É o modo padrão.
+  - **Atribuição:** no canto inferior direito aparecem o logo do Google, o do Cesium ion e os créditos dos dados dos tiles visíveis.
+  - **Alternância e fallback:** o botão ◈ alterna para a cena procedural da v8, que continua inteira no arquivo. Se os tiles não carregarem (sem rede, token recusado), a página volta sozinha para a v8. Abrir com `?v8` começa direto na cena v8.
+  - No modo 3D, os prédios da v8 aparecem só como contornos amarelos, para conferir o alinhamento. As fichas continuam mostrando os dados e as fontes da v8, e nenhum dado delas vem do Google.
+  - Posicionamento: transformação de coordenadas ECEF para a grade UTM 23S local, com a ondulação geoidal EGM2008. A diferença para a cena v8 fica em torno de 1–4 m na horizontal e poucos metros na vertical.
+  - Limite: vista de perto, na altura dos olhos, a malha do Google nesta área fica borrada e deformada. As vistas aéreas e oblíquas são as mais úteis.
+  - O modo 3D precisa de internet. A cena v8 continua funcionando offline.
 - Mantém tudo da v5: ortofoto IBGE 2006 e Sentinel-2 2026 no terreno, terreno Copernicus GLO-30 refinado pelas curvas de nível do IBGE, vias do OSM, painel **Ruas**, vistas predefinidas e exportação GLB.
 - Limites: a ortofoto é de **2006**, então o que foi construído depois não aparece nela. O relevo tem resolução de ≈ 30 m, e rampas curtas, de quarteirão, podem não aparecer. A vegetação é ilustrativa e deixa a cena mais pesada no celular.
 
