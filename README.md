@@ -15,16 +15,28 @@ O projeto começa pelo **Campus Alto do UNIFESO**, com terreno real, prédios ge
 
 ## Estado
 
-**Versão 5 publicada** em `index.html` (arquivo único, funciona offline): https://svfaca.github.io/teresopolis-explorer/
+**Versão 8 publicada** em `index.html` (arquivo único, funciona offline): https://svfaca.github.io/teresopolis-explorer/
 
-A v4 continua disponível em [v4.html](https://svfaca.github.io/teresopolis-explorer/v4.html).
+Versões anteriores:
+- [v7](https://svfaca.github.io/teresopolis-explorer/v7.html): prédios do campus e ruas próximas.
+- [v6](https://svfaca.github.io/teresopolis-explorer/v6.html): vegetação.
+- [v5](https://svfaca.github.io/teresopolis-explorer/v5.html): imagem real no terreno (ortofoto IBGE 2006 e Sentinel-2 2026).
+- [v4](https://svfaca.github.io/teresopolis-explorer/v4.html): terreno GLO-30 refinado com as curvas do IBGE.
 
-- **Novo na v5: imagem real no terreno.** A superfície padrão é a **ortofoto do IBGE — Projeto RJ25** (folha 2716-3-SO, 1 m de resolução, voo de jul/2006; dado público do IBGE). Há uma alternativa mais recente, **Copernicus Sentinel-2 L2A** (20/08/2026, 10 m; aberta, "contém dados Copernicus Sentinel modificados (2026)"). O botão **🛰 Imagem** e o menu *Camadas → Superfície do terreno* alternam entre as imagens e o visual de relevo sombreado da v4.
-- As imagens foram georreferenciadas em EPSG:31983, nas mesmas grades do terreno. O alinhamento com as vias e os prédios do OSM foi medido em ≈ 1–2,5 m, dentro da exatidão declarada da ortofoto (3–7 m); nenhuma correção foi aplicada. A fonte, a data, a resolução e a licença de cada imagem aparecem no painel **Dados**.
-- Mantém tudo da v4: terreno Copernicus GLO-30 refinado pelas curvas de nível de 10 m do IBGE; vias do OSM num raio de 1,6 km; rótulos da R. Sebastião Lacerda, R. Maranhão, Av. Alberto Torres e Av. Oliveira Botelho; CESO; painel **Ruas**; vistas predefinidas; exportação GLB.
-- Limites: a ortofoto é de **2006**, então o que foi construído depois não aparece nela. O Sentinel-2 é recente, mas com 10 m só mostra quadras e matas. A imagem fica colada num terreno de ≈ 30 m, então prédios e árvores da foto aparecem achatados. O relevo tem resolução de ≈ 30 m, e rampas curtas, de quarteirão, podem não aparecer. As alturas dos prédios são estimadas e marcadas como tal.
+O que mudou desde a v5:
 
-Próximos passos: vegetação, andares dos prédios do OSM, largura das vias e calçadas, e o letreiro; depois o Campus Quinta do Paraíso e os pontos turísticos (Mirante do Soberbo, Feirinha do Alto, Calçada da Fama).
+- **v6, vegetação.** Árvores ilustrativas na mata, nas áreas verdes e nas árvores pontuais do **OpenStreetMap**, mais uma camada separada de "vegetação densa derivada do NDVI" (Sentinel-2, 20/08/2026), que só aparece onde o OSM não marca mata. As posições e alturas das árvores são ilustrativas, não medidas, e a vegetação pode ser desligada em *Camadas*.
+- **v7, prédios do campus e ruas próximas.**
+  - Os 6 blocos do campus vêm do OSM. O CESO (2 blocos) e a E.M. Ginda Bloch foram digitalizados da ortofoto IBGE 2006 e estão marcados como tal.
+  - **4 andares nos blocos 2 (da frente), 4 e 6 (de trás)**, informados pelo Sávio. A altura fica em 12,8 m (4 × 3,2 m), estimada pela contagem de andares. A identificação desses blocos ainda precisa ser confirmada.
+  - As demais alturas são estimadas e marcadas como tal: 17 m nos blocos 1, 3 e 5 e 9 m (valor padrão) no CESO e na Ginda Bloch.
+  - Larguras das ruas próximas **medidas na ortofoto** IBGE 2006, com incerteza de ±2 m. Calçadas só onde o OSM tem a tag, com largura assumida.
+  - Cada prédio tem um popup com a origem da pegada, os andares e a altura, com a fonte indicada.
+- **v8, fachadas procedurais** nos 6 blocos do campus, num **estilo aproximado tirado de referência visual** (capturas do Google Street View). As texturas são desenhadas por código: reboco branco, pilastras cinza-escuro, faixas de janelas em fita e marquise no térreo; blocos 1 e 3 em cinza-escuro com terraços escalonados. **Nenhuma imagem de terceiros foi incorporada**, e a atribuição de estilo a cada bloco não está confirmada. Os popups dizem "fachada: estilo aproximado a partir de referência visual (Street View, não incorporada)".
+- Mantém tudo da v5: ortofoto IBGE 2006 e Sentinel-2 2026 no terreno, terreno Copernicus GLO-30 refinado pelas curvas de nível do IBGE, vias do OSM, painel **Ruas**, vistas predefinidas e exportação GLB.
+- Limites: a ortofoto é de **2006**, então o que foi construído depois não aparece nela. O relevo tem resolução de ≈ 30 m, e rampas curtas, de quarteirão, podem não aparecer. A vegetação é ilustrativa e deixa a cena mais pesada no celular.
+
+Próximos passos: confirmar os andares e o estilo de fachada de cada bloco, e o letreiro; depois o Campus Quinta do Paraíso e os pontos turísticos (Mirante do Soberbo, Feirinha do Alto, Calçada da Fama).
 
 ## Fontes de dados
 
