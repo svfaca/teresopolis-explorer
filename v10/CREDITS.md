@@ -13,6 +13,7 @@
 | Asset | Arquivos | Fonte | Licença |
 |---|---|---|---|
 | Kenney **Car Kit** 3.1 | assets/cars/*.glb, assets/cars/Textures/colormap.png | https://kenney.nl/assets/car-kit | **CC0 1.0** |
+| Kenney **Mini Characters** 2.0 (personagem character-male-a, com animações idle/walk/sprint/jump/fall) | assets/character/character-male-a.glb, assets/character/Textures/colormap.png | https://kenney.nl/assets/mini-characters | **CC0 1.0** |
 | Kenney **Nature Kit** 2.1 | assets/trees/*.glb | https://kenney.nl/assets/nature-kit | **CC0 1.0** |
 | ambientCG **Asphalt025C** (1K) | assets/tex/asphalt_* | https://ambientcg.com/a/Asphalt025C | **CC0 1.0** |
 | ambientCG **Concrete034** (1K) | assets/tex/concrete_* | https://ambientcg.com/a/Concrete034 | **CC0 1.0** |

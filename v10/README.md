@@ -1,4 +1,4 @@
-# Teresópolis Explorer v10 (protótipo local, não publicado)
+# Teresópolis Explorer v10.1 (protótipo)
 
 Cena 3D num raio de ~640 m em volta do Campus Alto (centro -22.4340, -42.9793), em three.js r187.
 Abra servindo a pasta por HTTP (ex.: `python3 -m http.server` e abrir /v10/); por file:// o fetch dos dados não funciona.
@@ -12,6 +12,16 @@ Abra servindo a pasta por HTTP (ex.: `python3 -m http.server` e abrir /v10/); po
 - **Piscinas** do OSM (leisure=swimming_pool).
 - **Base**: padrão = relevo próprio (GLO-30 refinado com curvas IBGE) + ortofoto IBGE 2006 1 m. Botão "Google 3D" troca para Google Photorealistic 3D Tiles (Cesium ion) mantendo os nossos objetos.
 
+## v10.1: modo Andar e sensibilidade
+- Botões **Voar / Andar** (ou tecla **F**). Ao entrar em Andar, o personagem nasce no chão no centro da vista (ou na R. Maranhão, em frente ao campus); ao voltar para Voar, a câmera orbital volta para perto dele.
+- Personagem: Kenney Mini Characters (character-male-a, CC0), com animações idle, walk, sprint, jump e fall; altura 1,75 m.
+- Controles: W A S D ou setas (relativos à câmera), Shift corre, Espaço pula, arrastar o mouse gira a câmera, roda aproxima.
+- Velocidades: andar 1,4 m/s, correr 5,0 m/s; pulo 4,2 m/s com g = 9,81.
+- Chão: relevo próprio + 3 cm na rua, 15 cm na calçada (sobe o meio-fio suavemente), 5 cm em caminhos (grade de 0,5 m).
+- Colisão 2D (raio 0,32 m) com as paredes dos prédios e com a caixa de cada carro; árvores não colidem.
+- Câmera em terceira pessoa encurta quando uma parede fica entre ela e o personagem; colada na parede, esconde o corpo.
+- Sliders de **Sensibilidade** (voar: girar/mover/zoom da câmera orbital; andar: girar com o mouse), de 0,2× a 3×, salvos no localStorage do navegador.
+
 ## Regra das alturas
 - Fonte: Google Open Buildings 2.5D Temporal 2023 (percentil 75 dentro da pegada, presença > 0,5), disponível para 1.410 dos 1.640 prédios da Overture no raio.
 - O OBT superestima prédios baixos (casas térreas saíram com 6,5–9,1 m), então: **h_OBT <= 9,5 m -> 1 andar; acima -> round(h_OBT / 3) - 1 andares; altura = andares x 3,0 m + 0,6 m**.
@@ -20,6 +30,6 @@ Abra servindo a pasta por HTTP (ex.: `python3 -m http.server` e abrir /v10/); po
 - Base do prédio = menor cota do terreno na pegada - 0,6 m; topo = cota média + altura.
 
 ## Reprodução
-pipeline/buildings.py (venv com pyarrow) -> data/buildings_v10.json; pipeline/scene.py (venv com scipy/rasterio) -> data/scene_v10.json; `node build.mjs <saída> [VAR_DO_TOKEN]` -> index.html + data/ + assets/. Ruas do OSM baixadas pela API 0.6 /map em 13/12/2026.
+pipeline/ tem as fontes do app (main.js, walk.js, tiles3d.js, template.html, build.mjs). pipeline/buildings.py (venv com pyarrow) -> data/buildings_v10.json; pipeline/scene.py (venv com scipy/rasterio) -> data/scene_v10.json; `node build.mjs <saída> [VAR_DO_TOKEN]` -> index.html + data/ + assets/. Ruas do OSM baixadas pela API 0.6 /map em 13/12/2026.
 
 Créditos e licenças: ver CREDITS.md.

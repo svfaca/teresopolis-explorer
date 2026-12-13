@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createTiles, tokenOk } from './tiles3d.js';
+import { createWalk } from './walk.js';
 
 const $ = (id) => document.getElementById(id);
 const TILES_T = {"origem":{"E":707973,"N":7517736},"ondulacao_geoidal_egm2008_m":-4.346,"P0_ecef_h0":[4315210.260312815,-4021078.845847261,-2418901.3119531553],"eixo_x_ecef_por_m_utm_leste":[0.6853385637514293,0.7279336844244972,0.012443010481074452],"eixo_norte_ecef_por_m_utm_norte":[0.2699522449728102,-0.26995236191898586,0.9241118612885475],"normal_up_ecef":[0.6762329269632883,-0.6301398433550113,-0.381618666088526],"asset_ion":2275207};
@@ -121,6 +122,7 @@ async function main() {
     g.fillStyle = '#d0d0d0'; g.fillRect(30, 34, 68, 56); g.fillStyle = '#3b4a55'; g.fillRect(34, 38, 60, 48); g.fillStyle = '#56697a'; g.fillRect(34, 38, 60, 14); g.fillStyle = '#cfcfcf'; g.fillRect(63, 38, 3, 48);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; })();
   const wp = [], wu = [], wc = [], rp = [], rc = [], info = [];
+  const bodies = [], carRects = [];
   const all = [...BL.known.map((b) => ({ ...b, known: 1 })), ...BL.buildings];
   for (const b of all) {
     let ring = b.ring.slice(); let A = 0; for (let i = 0; i < ring.length; i++) { const [x1, y1] = ring[i], [x2, y2] = ring[(i + 1) % ring.length]; A += x1 * y2 - x2 * y1; }
@@ -140,7 +142,7 @@ async function main() {
     const rcol = roofColor(ring, cx, cy) || new THREE.Color('#8a8580');
     const tris = THREE.ShapeUtils.triangulateShape(ring.map(([x, y]) => new THREE.Vector2(x, y)), []);
     for (const t of tris) for (const k of [t[0], t[2], t[1]]) { rp.push(ring[k][0], zt, -ring[k][1]); rc.push(rcol.r, rcol.g, rcol.b); }
-    info.push(b);
+    info.push(b); bodies.push({ ring, zt });
   }
   const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3)); wg.setAttribute('uv', new THREE.Float32BufferAttribute(wu, 2)); wg.setAttribute('color', new THREE.Float32BufferAttribute(wc, 3)); wg.computeVertexNormals();
   const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); rg.setAttribute('color', new THREE.Float32BufferAttribute(rc, 3)); rg.computeVertexNormals();
@@ -173,8 +175,8 @@ async function main() {
     if (CARS.indexOf(name) !== mi) continue;
     const idxs = []; for (let k = 0; k < carData.length; k += 5) if (CARS[carData[k + 3]] === name) idxs.push(k);
     const { geo, mats } = carM[name]; const im = new THREE.InstancedMesh(geo, mats.length > 1 ? mats : mats[0], idxs.length);
-    const y0 = geo.boundingBox.min.y;
-    idxs.forEach((k, n) => { const x = carData[k], y = carData[k + 1], hd = carData[k + 2], lift = carData[k + 4] === 0 ? 0.03 : 0.03;
+    const y0 = geo.boundingBox.min.y, bsz = geo.boundingBox.getSize(new THREE.Vector3()), hl = Math.max(bsz.x, bsz.z) * carScale / 2, hw = Math.min(bsz.x, bsz.z) * carScale / 2;
+    idxs.forEach((k, n) => { const x = carData[k], y = carData[k + 1], hd = carData[k + 2], lift = 0.03; carRects.push([x, y, hd, hl, hw]);
       dummy.position.set(x, zAt(x, y) + lift - y0 * carScale, -y); dummy.rotation.set(0, hd + (carAxisX ? 0 : -Math.PI / 2), 0); dummy.scale.setScalar(carScale); dummy.updateMatrix(); im.setMatrixAt(n, dummy.matrix);
       im.setColorAt(n, CAR_TINT[Math.floor(R() * CAR_TINT.length)]); });
     im.castShadow = true; im.receiveShadow = true; L.car.add(im);
@@ -221,17 +223,30 @@ async function main() {
   $('bOwn').onclick = () => setBase('own'); $('bGoogle').onclick = () => setBase('google');
   if (/google/.test(location.search)) setBase('google');
 
+  // ---------- v10.1: walk mode ----------
+  const walk = await createWalk({ scene, camera, controls, renderer, zAt, bodies, carRects, ownMeshes: own.children,
+    layers: [[1, b64f(SC.layers.road)], [1, SC.layers.parking ? b64f(SC.layers.parking) : new Float32Array(0)], [3, b64f(SC.layers.path)], [2, b64f(SC.layers.sidewalk)]],
+    onMode: (on) => { $('bWalk').classList.toggle('on', on); $('bFly').classList.toggle('on', !on); $('walkHint').style.display = on ? 'block' : 'none'; } });
+  $('bWalk').onclick = () => walk.toggle(true); $('bFly').onclick = () => walk.toggle(false);
+  document.querySelectorAll('[data-v]').forEach((b) => { const f = b.onclick; b.onclick = () => { walk.toggle(false); f(); }; });
+  // sensitivity sliders (saved in localStorage)
+  const ls = (k, d) => { try { const v = parseFloat(localStorage.getItem(k)); return isFinite(v) ? v : d; } catch (e) { return d; } };
+  function sens(id, k, apply) { const el = $(id), out = $(id + 'V'); const set = (v) => { el.value = v; out.textContent = (+v).toFixed(1) + '×'; apply(+v); try { localStorage.setItem(k, v); } catch (e) {} }; el.oninput = () => set(el.value); set(ls(k, 1)); }
+  sens('sFly', 'te.sens.voar', (v) => { controls.rotateSpeed = v; controls.panSpeed = v; controls.zoomSpeed = v; });
+  sens('sWalk', 'te.sens.andar', (v) => { walk.st.look = v; });
   const st = SC.stats;
   $('stats').textContent = all.length + ' prédios · ' + st.roads + ' vias OSM · ' + (carData.length / 5) + ' carros · ' + (st.trees + st.bushes).toLocaleString('pt-BR') + ' árvores/arbustos';
   addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
   let frames = 0;
+  const clock = new THREE.Clock();
   function loop() {
-    controls.update();
-    const t = controls.target; sun.position.copy(t).addScaledVector(SUN_DIR, 700); sun.target.position.copy(t); sun.target.updateMatrixWorld();
+    const dt = clock.getDelta();
+    if (walk.active) walk.update(dt); else controls.update();
+    const t = walk.active ? walk.focus : controls.target; sun.position.copy(t).addScaledVector(SUN_DIR, 700); sun.target.position.copy(t); sun.target.updateMatrixWorld();
     const dist = camera.position.distanceTo(t), S = Math.min(700, Math.max(120, dist * 0.9)); Object.assign(sun.shadow.camera, { left: -S, right: S, top: S, bottom: -S }); sun.shadow.camera.updateProjectionMatrix();
     if (tiles && tiles.group.visible) { camera.updateMatrixWorld(); tiles.update(); }
     renderer.render(scene, camera); frames++; requestAnimationFrame(loop);
   }
   $('loading').remove(); loop();
-  window.__TE = { THREE, renderer, scene, camera, controls, setView, setBase, zAt, L, get frames() { return frames; }, get tiles() { return tiles; }, ready: true };
+  window.__TE = { walk, bodies, THREE, renderer, scene, camera, controls, setView, setBase, zAt, L, get frames() { return frames; }, get tiles() { return tiles; }, ready: true };
 }
