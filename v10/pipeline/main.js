@@ -5,6 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createTiles, tokenOk } from './tiles3d.js';
 import { createWalk } from './walk.js';
+import { splitGeo, treeProxies, carProxy, createInstanced } from './lod.js';
 
 const $ = (id) => document.getElementById(id);
 const TILES_T = {"origem":{"E":707973,"N":7517736},"ondulacao_geoidal_egm2008_m":-4.346,"P0_ecef_h0":[4315210.260312815,-4021078.845847261,-2418901.3119531553],"eixo_x_ecef_por_m_utm_leste":[0.6853385637514293,0.7279336844244972,0.012443010481074452],"eixo_norte_ecef_por_m_utm_norte":[0.2699522449728102,-0.26995236191898586,0.9241118612885475],"normal_up_ecef":[0.6762329269632883,-0.6301398433550113,-0.381618666088526],"asset_ion":2275207};
@@ -31,15 +32,15 @@ async function main() {
   const zAt = (x, y) => ((Math.abs(x) <= 700 && Math.abs(y) <= 700) ? tri(K, x, y) : tri(C, x, y)) - zRef;
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: /shot/.test(location.search) });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(innerWidth, innerHeight);
+  renderer.setSize(innerWidth, innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
   $('view').appendChild(renderer.domElement);
   const scene = new THREE.Scene(); scene.fog = new THREE.Fog('#cfdde3', 1500, 6000);
   const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.5, 20000);
   const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.495;
   scene.add(new THREE.HemisphereLight('#dfeaf2', '#5b6347', 1.15));
-  const sun = new THREE.DirectionalLight('#fff1dc', 2.7); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+  const sun = new THREE.DirectionalLight('#fff1dc', 2.7); sun.castShadow = true;
   Object.assign(sun.shadow.camera, { left: -260, right: 260, top: 260, bottom: -260, near: 1, far: 1500 }); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.4;
   const SUN_DIR = new THREE.Vector3(-0.35, 0.75, -0.5).normalize();   // vindo do norte-noroeste (ilustrativo)
   scene.add(sun, sun.target);
@@ -47,20 +48,32 @@ async function main() {
   const L = { pred: new THREE.Group(), vias: new THREE.Group(), car: new THREE.Group(), arv: new THREE.Group() };
   for (const g of Object.values(L)) objs.add(g);
 
-  const texL = new THREE.TextureLoader();
-  const tex = (u, srgb = true, rep = true) => { const t = texL.load(u); if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; };
-  function gridMesh(G, step, s, img, drop) {
+  const texL = new THREE.TextureLoader(), allTex = [];
+  const tex = (u, srgb = true, rep = true) => { const t = texL.load(u); if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; allTex.push(t); return t; };
+  function gridMesh(G, step, s, img, drop, tilesN = 1) {   // terrain grid; the 5 m core is split into tilesN x tilesN tiles (frustum culling, cheaper raycasts)
     const n = Math.floor((G.nx - 1) / step) + 1, pos = new Float32Array(n * n * 3), uv = new Float32Array(n * n * 2), idx = [];
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const x = G.xmin + i * step * G.dx, y = G.ymax - j * step * G.dx, k = j * n + i;
       pos.set([x, G.z[j * step * G.nx + i * step] - zRef - drop, -y], k * 3); uv.set([(x + s) / (2 * s), (y + s) / (2 * s)], k * 2);
     }
-    for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i, b = a + 1, d = a + n, c = d + 1; idx.push(a, c, b, a, d, c); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
-    const t = tex(img, true, false); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
-    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: t })); m.receiveShadow = true; return m;
+    const t = tex(img, true, false); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; const mat = new THREE.MeshLambertMaterial({ map: t });
+    const full = new THREE.BufferGeometry(); full.setAttribute('position', new THREE.BufferAttribute(pos, 3)); full.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    const cells = [], per = Math.ceil((n - 1) / tilesN), grp = new THREE.Group();
+    for (let ty = 0; ty < tilesN; ty++) for (let tx = 0; tx < tilesN; tx++) {
+      const id = []; for (let j = ty * per; j < Math.min(n - 1, (ty + 1) * per); j++) for (let i = tx * per; i < Math.min(n - 1, (tx + 1) * per); i++) { const a = j * n + i, b = a + 1, d = a + n, c = d + 1; id.push(a, c, b, a, d, c); }
+      cells.push(id);
+    }
+    const all = []; for (const id of cells) for (let q = 0; q < id.length; q++) all.push(id[q]);
+    full.setIndex(all); full.computeVertexNormals();    // normals over the whole grid (no seams between tiles)
+    for (const id of cells) {
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', full.attributes.position); g.setAttribute('normal', full.attributes.normal); g.setAttribute('uv', full.attributes.uv); g.setIndex(id);
+      const bb = new THREE.Box3(), v = new THREE.Vector3(); for (const q of id) bb.expandByPoint(v.fromBufferAttribute(full.attributes.position, q));
+      g.boundingBox = bb; g.boundingSphere = bb.getBoundingSphere(new THREE.Sphere());
+      const m = new THREE.Mesh(g, mat); m.receiveShadow = true; grp.add(m);
+    }
+    return grp.children;
   }
-  own.add(gridMesh(K, 1, 700, 'assets/ibge2006_nucleo_1m.jpg', 0), gridMesh(C, 1, 2000, 'assets/ibge2006_contexto_4m.jpg', 2.5));
+  own.add(...gridMesh(K, 1, 700, 'assets/ibge2006_nucleo_1m.jpg', 0, 4), ...gridMesh(C, 1, 2000, 'assets/ibge2006_contexto_4m.jpg', 2.5, 1));
 
   // ---------- roads / sidewalks / paths / pools (triangles already clipped to the terrain triangle grid) ----------
   function flatLayer(b64, lift, mat) {
@@ -70,7 +83,7 @@ async function main() {
       for (let q = 0; q < 3; q++) { const k = t + ord[q], x = a[2 * k], y = a[2 * k + 1], o = t + q; pos.set([x, zAt(x, y) + lift, -y], o * 3); uv.set([x, y], o * 2); }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.computeVertexNormals();
-    const m = new THREE.Mesh(g, mat); m.receiveShadow = true; return m;
+    return splitGeo(g, 320, mat, { receive: true });
   }
   function pbr(name, rep, color, po) {
     const map = tex('assets/tex/' + name + '_color.jpg'), nm = tex('assets/tex/' + name + '_normal.jpg', false);
@@ -91,7 +104,7 @@ async function main() {
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals();
     const cm = pbr('concrete', 1, '#c8c5be', 0); cm.side = THREE.DoubleSide; cm.polygonOffset = false;
-    L.vias.add(new THREE.Mesh(g, cm));
+    L.vias.add(splitGeo(g, 320, cm));
   }
   { // dashed centre lines (yellow, as on Brazilian two-way roads)
     const s = b64f(SC.layers.mark), pos = [], W = 0.12;
@@ -104,7 +117,7 @@ async function main() {
       }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
-    L.vias.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#e0b43a', roughness: 0.7, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })));
+    L.vias.add(splitGeo(g, 320, new THREE.MeshStandardMaterial({ color: '#e0b43a', roughness: 0.7, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })));
   }
 
   // ---------- buildings ----------
@@ -148,7 +161,7 @@ async function main() {
   const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); rg.setAttribute('color', new THREE.Float32BufferAttribute(rc, 3)); rg.computeVertexNormals();
   const wm = new THREE.Mesh(wg, new THREE.MeshStandardMaterial({ map: facade, vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }));
   const rm = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }));
-  for (const m of [wm, rm]) { m.castShadow = m.receiveShadow = true; L.pred.add(m); }
+  for (const [g, mt] of [[wg, wm.material], [rg, rm.material]]) L.pred.add(splitGeo(g, 250, mt, { cast: true, receive: true }));
 
   // ---------- instanced models (cars, trees) ----------
   const gltf = new GLTFLoader();
@@ -171,30 +184,56 @@ async function main() {
   const carData = b64f(SC.cars), CAR_TINT = ['#ffffff', '#ffffff', '#d9d9d9', '#bfc3c7', '#8e9296', '#ffffff', '#f0f0f0', '#a8b0b8'].map((c) => new THREE.Color(c));
   const carAxisX = (() => { const s = carM.sedan.geo.boundingBox.getSize(new THREE.Vector3()); return s.x > s.z; })();
   const dummy = new THREE.Object3D(), R = rng(7);
-  for (const [mi, name] of CARS.entries()) {
-    if (CARS.indexOf(name) !== mi) continue;
-    const idxs = []; for (let k = 0; k < carData.length; k += 5) if (CARS[carData[k + 3]] === name) idxs.push(k);
-    const { geo, mats } = carM[name]; const im = new THREE.InstancedMesh(geo, mats.length > 1 ? mats : mats[0], idxs.length);
-    const y0 = geo.boundingBox.min.y, bsz = geo.boundingBox.getSize(new THREE.Vector3()), hl = Math.max(bsz.x, bsz.z) * carScale / 2, hw = Math.min(bsz.x, bsz.z) * carScale / 2;
-    idxs.forEach((k, n) => { const x = carData[k], y = carData[k + 1], hd = carData[k + 2], lift = 0.03; carRects.push([x, y, hd, hl, hw]);
-      dummy.position.set(x, zAt(x, y) + lift - y0 * carScale, -y); dummy.rotation.set(0, hd + (carAxisX ? 0 : -Math.PI / 2), 0); dummy.scale.setScalar(carScale); dummy.updateMatrix(); im.setMatrixAt(n, dummy.matrix);
-      im.setColorAt(n, CAR_TINT[Math.floor(R() * CAR_TINT.length)]); });
-    im.castShadow = true; im.receiveShadow = true; L.car.add(im);
-  }
+  // each instanced category keeps flat arrays (matrix, tint, bounding sphere); lod.js culls and buckets them by distance
+  const mkData = (n) => ({ mats: new Float32Array(n * 16), cols: new Float32Array(n * 3), type: new Uint8Array(n), px: new Float32Array(n), py: new Float32Array(n), pz: new Float32Array(n), rad: new Float32Array(n) });
+  const CAR_NAMES = [...new Set(CARS)], nCars = carData.length / 5, cd = mkData(nCars); let ci = 0;
+  const carModels = CAR_NAMES.map((name) => { const { geo, mats } = carM[name], px = carProxy(geo, mats[0]); return { lods: [{ geo, mat: mats.length > 1 ? mats : mats[0] }, { geo: px.geo, mat: px.mat }, null] }; });
+  CAR_NAMES.forEach((name, t) => {
+    const { geo } = carM[name], y0 = geo.boundingBox.min.y, bsz = geo.boundingBox.getSize(new THREE.Vector3()), hl = Math.max(bsz.x, bsz.z) * carScale / 2, hw = Math.min(bsz.x, bsz.z) * carScale / 2;
+    for (let k = 0; k < carData.length; k += 5) if (CARS[carData[k + 3]] === name) {
+      const x = carData[k], y = carData[k + 1], hd = carData[k + 2]; carRects.push([x, y, hd, hl, hw]);
+      dummy.position.set(x, zAt(x, y) + 0.03 - y0 * carScale, -y); dummy.rotation.set(0, hd + (carAxisX ? 0 : -Math.PI / 2), 0); dummy.scale.setScalar(carScale); dummy.updateMatrix(); dummy.matrix.toArray(cd.mats, ci * 16);
+      CAR_TINT[Math.floor(R() * CAR_TINT.length)].toArray(cd.cols, ci * 3); cd.type[ci] = t; cd.px[ci] = x; cd.py[ci] = dummy.position.y + 0.8; cd.pz[ci] = -y; cd.rad[ci] = hl * 1.1 + 14; ci++;
+    }
+  });
   const treeM = await Promise.all([...TREES, ...BUSH].map(async (n) => [n, await loadMerged('assets/trees/' + n + '.glb')])).then(Object.fromEntries);
   const TREE_TINT = ['#6f9a5a', '#5e8a4e', '#7aa463', '#557f47', '#8aae6a'].map((c) => new THREE.Color(c));
-  function plant(data, names, castShadow) {
-    for (const [mi, name] of names.entries()) {
-      const idxs = []; for (let k = 0; k < data.length; k += 5) if (data[k + 3] % names.length === mi) idxs.push(k);
-      const { geo, mats } = treeM[name], bb = geo.boundingBox, H = bb.max.y - bb.min.y;
-      const im = new THREE.InstancedMesh(geo, mats.map((m) => { const c = m.clone(); if (/leaf/i.test(c.name || '')) c.color.multiplyScalar(1); return c; }), idxs.length);
-      idxs.forEach((k, n) => { const x = data[k], y = data[k + 1], h = data[k + 2], s = h / H;
-        dummy.position.set(x, zAt(x, y) - bb.min.y * s - 0.1, -y); dummy.rotation.set(0, R() * 6.283, 0); dummy.scale.set(s * (0.85 + 0.3 * R()), s, s * (0.85 + 0.3 * R())); dummy.updateMatrix(); im.setMatrixAt(n, dummy.matrix);
-        im.setColorAt(n, TREE_TINT[Math.floor(R() * TREE_TINT.length)]); });
-      im.castShadow = castShadow; im.receiveShadow = true; L.arv.add(im);
+  const treeData = b64f(SC.trees), bushData = b64f(SC.bushes), ALLP = [...TREES, ...BUSH], nT = treeData.length / 5, nB = bushData.length / 5, td = mkData(nT + nB); let ti = 0;
+  const treeModels = ALLP.map((name, mi) => { const { geo, mats } = treeM[name], pr = treeProxies(geo, mats); return { noShadow: mi >= TREES.length, lods: [{ geo, mat: mats.map((m) => m.clone()) }, { geo: pr[0].geo, mat: pr[0].mat }, { geo: pr[1].geo, mat: pr[1].mat }] }; });
+  for (const [data, names, off] of [[treeData, TREES, 0], [bushData, BUSH, TREES.length]]) names.forEach((name, mi) => {
+    const { geo } = treeM[name], bb = geo.boundingBox, H = bb.max.y - bb.min.y, ext = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z, H);
+    for (let k = 0; k < data.length; k += 5) if (data[k + 3] % names.length === mi) {
+      const x = data[k], y = data[k + 1], h = data[k + 2], sc = h / H;
+      dummy.position.set(x, zAt(x, y) - bb.min.y * sc - 0.1, -y); dummy.rotation.set(0, R() * 6.283, 0); dummy.scale.set(sc * (0.85 + 0.3 * R()), sc, sc * (0.85 + 0.3 * R())); dummy.updateMatrix(); dummy.matrix.toArray(td.mats, ti * 16);
+      TREE_TINT[Math.floor(R() * TREE_TINT.length)].toArray(td.cols, ti * 3); td.type[ti] = off + mi; td.px[ti] = x; td.py[ti] = dummy.position.y + h * 0.5; td.pz[ti] = -y; td.rad[ti] = ext * sc * 0.6 + 14; ti++;
     }
+  });
+  const carLod = createInstanced({ group: L.car, models: carModels, data: cd, dist: [60, 1e9], castLod: [true, true, false] });
+  const treeLod = createInstanced({ group: L.arv, models: treeModels, data: td, dist: [70, 250], castLod: [true, true, false] });
+
+  // ---------- quality presets (saved in localStorage; Média is the default) ----------
+  const QUALITY = {
+    baixa: { label: 'Baixa', pr: 0.75, prCap: 1, shadow: 0, aniso: 2, tree: [35, 130], thin: 2, car: [30, 1e9], sMax: 0, sMin: 0 },
+    media: { label: 'Média', pr: 1, prCap: 1, shadow: 2048, aniso: 4, tree: [70, 250], thin: 1, car: [60, 1e9], sMax: 300, sMin: 90, shType: THREE.PCFShadowMap },
+    alta: { label: 'Alta', pr: 1, prCap: 2, shadow: 4096, aniso: 16, tree: [140, 450], thin: 1, car: [130, 1e9], sMax: 450, sMin: 120, shType: THREE.PCFSoftShadowMap },
+  };
+  let quality = 'media', Q = QUALITY.media, lodForce = true, shadowForce = true, lastCam = new THREE.Vector3(1e9, 0, 0), lastQuat = new THREE.Quaternion(), lastLod = 0;
+  function setQuality(name, save = true) {
+    if (!QUALITY[name]) return; quality = name; Q = QUALITY[name];
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, Q.prCap) * Q.pr); renderer.setSize(innerWidth, innerHeight);
+    const wasOn = renderer.shadowMap.enabled, on = Q.shadow > 0, tChanged = on && renderer.shadowMap.type !== Q.shType;
+    renderer.shadowMap.enabled = on; sun.castShadow = on; sun.shadow.bias = name === 'alta' ? -0.0003 : -0.0007;
+    if (on) { renderer.shadowMap.type = Q.shType; if (sun.shadow.mapSize.x !== Q.shadow) { sun.shadow.mapSize.set(Q.shadow, Q.shadow); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } }
+    if (wasOn !== on || tChanged) scene.traverse((o) => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { m.needsUpdate = true; }); });
+    for (const t of allTex) { t.anisotropy = Math.min(Q.aniso, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; }
+    treeLod.state.dist = Q.tree.slice(); treeLod.state.thin = Q.thin; carLod.state.dist = Q.car.slice();
+    const castCfg = on ? [true, true, false] : [false, false, false]; treeLod.setCast(castCfg); carLod.setCast(castCfg); L.pred.traverse((o) => { if (o.isMesh) o.castShadow = on; });
+    lodForce = shadowForce = true;
+    document.querySelectorAll('[data-q]').forEach((b) => b.classList.toggle('on', b.dataset.q === name));
+    if (save) try { localStorage.setItem('te.quality', name); } catch (e) {}
   }
-  plant(b64f(SC.trees), TREES, true); plant(b64f(SC.bushes), BUSH, false);
+  document.querySelectorAll('[data-q]').forEach((b) => b.onclick = () => setQuality(b.dataset.q));
+  function refreshLod() { carLod.rebuild(camera); treeLod.rebuild(camera); lodForce = false; shadowForce = true; renderer.shadowMap.needsUpdate = true; }
 
   // ---------- views ----------
   const zc = zAt(0, 0);
@@ -224,7 +263,7 @@ async function main() {
   if (/google/.test(location.search)) setBase('google');
 
   // ---------- v10.1: walk mode ----------
-  const walk = await createWalk({ scene, camera, controls, renderer, zAt, bodies, carRects, ownMeshes: own.children,
+  const walk = await createWalk({ scene, camera, controls, renderer, zAt, bodies, carRects, ownMeshes: own.children, pickMeshes: L.pred.children,
     layers: [[1, b64f(SC.layers.road)], [1, SC.layers.parking ? b64f(SC.layers.parking) : new Float32Array(0)], [3, b64f(SC.layers.path)], [2, b64f(SC.layers.sidewalk)]],
     onMode: (on) => { $('bWalk').classList.toggle('on', on); $('bFly').classList.toggle('on', !on); $('walkHint').style.display = on ? 'block' : 'none'; } });
   $('bWalk').onclick = () => walk.toggle(true); $('bFly').onclick = () => walk.toggle(false);
@@ -236,17 +275,28 @@ async function main() {
   sens('sWalk', 'te.sens.andar', (v) => { walk.st.look = v; });
   const st = SC.stats;
   $('stats').textContent = all.length + ' prédios · ' + st.roads + ' vias OSM · ' + (carData.length / 5) + ' carros · ' + (st.trees + st.bushes).toLocaleString('pt-BR') + ' árvores/arbustos';
-  addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
-  let frames = 0;
-  const clock = new THREE.Clock();
+  addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); lodForce = true; });
+  let frames = 0, perfT = 0, lastS = -1, lastSt = new THREE.Vector3(1e9, 0, 0);
+  let tPrev = performance.now(); const perfEl = $('perf');
   function loop() {
-    const dt = clock.getDelta();
+    const tNow = performance.now(), dt = Math.min(0.25, (tNow - tPrev) / 1000); tPrev = tNow;
     if (walk.active) walk.update(dt); else controls.update();
     const t = walk.active ? walk.focus : controls.target; sun.position.copy(t).addScaledVector(SUN_DIR, 700); sun.target.position.copy(t); sun.target.updateMatrixWorld();
-    const dist = camera.position.distanceTo(t), S = Math.min(700, Math.max(120, dist * 0.9)); Object.assign(sun.shadow.camera, { left: -S, right: S, top: S, bottom: -S }); sun.shadow.camera.updateProjectionMatrix();
+    if (Q.shadow) {
+      const dist = camera.position.distanceTo(t), S = Math.min(Q.sMax, Math.max(Q.sMin, dist * 0.9)); Object.assign(sun.shadow.camera, { left: -S, right: S, top: S, bottom: -S }); sun.shadow.camera.updateProjectionMatrix();
+      if (shadowForce || walk.active || t.distanceTo(lastSt) > 2 || Math.abs(S - lastS) > S * 0.05) { renderer.shadowMap.needsUpdate = true; lastSt.copy(t); lastS = S; shadowForce = false; }
+    }
+    camera.updateMatrixWorld();
+    const now = performance.now();
+    if (lodForce || (now - lastLod > 60 && (camera.position.distanceToSquared(lastCam) > 9 || camera.quaternion.angleTo(lastQuat) > 0.05))) {
+      carLod.rebuild(camera); treeLod.rebuild(camera); lastCam.copy(camera.position); lastQuat.copy(camera.quaternion); lastLod = now; lodForce = false; if (Q.shadow) renderer.shadowMap.needsUpdate = true;
+    }
     if (tiles && tiles.group.visible) { camera.updateMatrixWorld(); tiles.update(); }
-    renderer.render(scene, camera); frames++; requestAnimationFrame(loop);
+    renderer.render(scene, camera); frames++;
+    if (perfEl && now - perfT > 1000) { perfT = now; const r = renderer.info.render; perfEl.textContent = 'quadro: ' + (r.triangles / 1e6).toFixed(2) + ' M triângulos · ' + r.calls + ' chamadas · árvores ' + (treeLod.state.stats.join('/')) + ' · carros ' + carLod.state.stats.slice(0, 2).join('/'); }
+    requestAnimationFrame(loop);
   }
+  setQuality((() => { try { const q = localStorage.getItem('te.quality'); return QUALITY[q] ? q : 'media'; } catch (e) { return 'media'; } })(), false);
   $('loading').remove(); loop();
-  window.__TE = { walk, bodies, THREE, renderer, scene, camera, controls, setView, setBase, zAt, L, get frames() { return frames; }, get tiles() { return tiles; }, ready: true };
+  window.__TE = { walk, bodies, THREE, setQuality, refreshLod, get quality() { return quality; }, carLod, treeLod, renderer, scene, camera, controls, setView, setBase, zAt, L, get frames() { return frames; }, get tiles() { return tiles; }, ready: true };
 }

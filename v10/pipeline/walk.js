@@ -3,14 +3,14 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-const WALK = 1.4, RUN = 5.0, RADIUS = 0.32, HEIGHT = 1.75, JUMP_V = 4.2, G = 9.81;
+const WALK = 1.6, RUN = 9.5, RADIUS = 0.32, HEIGHT = 1.75, JUMP_V = 4.2, G = 9.81;
 const CELL = 8, key = (i, j) => i * 65536 + j;
 
-export async function createWalk({ scene, camera, controls, renderer, zAt, layers, bodies, carRects, ownMeshes, onMode }) {
+export async function createWalk({ scene, camera, controls, renderer, zAt, layers, bodies, carRects, ownMeshes, pickMeshes, onMode }) {
   // ---------- spatial hash: building edges (with roof height) and car boxes ----------
   const hash = new Map();
   const add = (x0, y0, x1, y1, item) => { for (let i = Math.floor(Math.min(x0, x1) / CELL); i <= Math.floor(Math.max(x0, x1) / CELL); i++) for (let j = Math.floor(Math.min(y0, y1) / CELL); j <= Math.floor(Math.max(y0, y1) / CELL); j++) { const k = key(i, j); let a = hash.get(k); if (!a) hash.set(k, a = []); a.push(item); } };
-  bodies.forEach((b, bi) => { const r = b.ring; for (let i = 0; i < r.length; i++) { const [x1, y1] = r[i], [x2, y2] = r[(i + 1) % r.length]; add(x1, y1, x2, y2, { t: 0, x1, y1, x2, y2, zt: b.zt, bi }); } });
+  bodies.forEach((b, bi) => { const r = b.ring; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of r) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); } add(x0, y0, x1, y1, { t: 2, bi, x0, y0, x1, y1 }); for (let i = 0; i < r.length; i++) { const [x1, y1] = r[i], [x2, y2] = r[(i + 1) % r.length]; add(x1, y1, x2, y2, { t: 0, x1, y1, x2, y2, zt: b.zt, bi }); } });
   for (const [x, y, hd, hl, hw] of carRects) { const R = Math.hypot(hl, hw); add(x - R, y - R, x + R, y + R, { t: 1, x, y, c: Math.cos(hd), s: Math.sin(hd), hl, hw }); }
   function near(x0, y0, x1, y1) { const out = new Set(); for (let i = Math.floor(Math.min(x0, x1) / CELL); i <= Math.floor(Math.max(x0, x1) / CELL); i++) for (let j = Math.floor(Math.min(y0, y1) / CELL); j <= Math.floor(Math.max(y0, y1) / CELL); j++) { const a = hash.get(key(i, j)); if (a) for (const e of a) out.add(e); } return out; }
   function inside(bi, x, y) { const r = bodies[bi].ring; let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
@@ -25,7 +25,7 @@ export async function createWalk({ scene, camera, controls, renderer, zAt, layer
           const L = Math.sqrt(L2), nx = dy / L, ny = -dx / L;   // outward normal (rings are CCW)
           if (inside(e.bi, p.x, p.y)) { p.x = qx + nx * (RADIUS + 0.02); p.y = qy + ny * (RADIUS + 0.02); moved = true; continue; }
           if (d < RADIUS) { if (d < 1e-6) { ox = nx; oy = ny; d = 1; } p.x = qx + ox / d * RADIUS; p.y = qy + oy / d * RADIUS; moved = true; }
-        } else {
+        } else if (e.t === 1) {
           const lx = p.x - e.x, ly = p.y - e.y, u = lx * e.c + ly * e.s, v = -lx * e.s + ly * e.c, eu = e.hl + RADIUS - Math.abs(u), ev = e.hw + RADIUS - Math.abs(v);
           if (eu > 0 && ev > 0) { let nu = u, nv = v; if (eu < ev) nu = Math.sign(u || 1) * (e.hl + RADIUS); else nv = Math.sign(v || 1) * (e.hw + RADIUS); p.x = e.x + nu * e.c - nv * e.s; p.y = e.y + nu * e.s + nv * e.c; moved = true; }
         }
@@ -34,16 +34,25 @@ export async function createWalk({ scene, camera, controls, renderer, zAt, layer
     }
     return p;
   }
-  // nearest point outside any building (for spawning)
-  function freeSpot(x, y) {
-    const p = { x, y };
-    for (const e of near(x - 1, y - 1, x + 1, y + 1)) if (e.t === 0 && inside(e.bi, x, y)) {
-      let best = null; const r = bodies[e.bi].ring;
-      for (let i = 0; i < r.length; i++) { const [x1, y1] = r[i], [x2, y2] = r[(i + 1) % r.length], dx = x2 - x1, dy = y2 - y1, L2 = dx * dx + dy * dy || 1; const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / L2)); const qx = x1 + dx * t, qy = y1 + dy * t, d = Math.hypot(x - qx, y - qy), L = Math.sqrt(L2);
-        if (!best || d < best.d) best = { d, x: qx + dy / L * (RADIUS + 0.3), y: qy - dx / L * (RADIUS + 0.3) }; }
-      p.x = best.x; p.y = best.y; break;
+  // free = not inside a building, not touching a wall, not inside a car box
+  function isFree(x, y) {
+    for (const e of near(x - 1, y - 1, x + 1, y + 1)) {
+      if (e.t === 0) {
+        const dx = e.x2 - e.x1, dy = e.y2 - e.y1, L2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((x - e.x1) * dx + (y - e.y1) * dy) / L2));
+        if (Math.hypot(x - (e.x1 + dx * t), y - (e.y1 + dy * t)) < RADIUS + 0.05) return false;
+      } else if (e.t === 2) {
+        if (x >= e.x0 && x <= e.x1 && y >= e.y0 && y <= e.y1 && inside(e.bi, x, y)) return false;
+      } else {
+        const lx = x - e.x, ly = y - e.y, u = lx * e.c + ly * e.s, v = -lx * e.s + ly * e.c;
+        if (Math.abs(u) < e.hl + RADIUS && Math.abs(v) < e.hw + RADIUS) return false;
+      }
     }
-    return resolve(p, -1e9);
+    return true;
+  }
+  function freeSpot(x, y) {   // nearest free spot (expanding rings, 0.75 m apart)
+    if (isFree(x, y)) return { x, y };
+    for (let r = 0.75; r <= 45; r += 0.75) { const n = Math.max(8, Math.round(r * 2.6)); for (let k = 0; k < n; k++) { const a = (k / n) * 6.2832 + r, px = x + Math.cos(a) * r, py = y + Math.sin(a) * r; if (isFree(px, py)) return { x: px, y: py }; } }
+    return resolve({ x, y }, -1e9);
   }
   // ---------- ground raster (0.5 m): 1 = road (+3 cm), 2 = sidewalk (+15 cm), 3 = path (+5 cm) ----------
   const GR = 0.5, GH = 660, GN = Math.round(2 * GH / GR), grid = new Uint8Array(GN * GN), LIFT = [0, 0.03, 0.15, 0.05];
@@ -84,26 +93,39 @@ export async function createWalk({ scene, camera, controls, renderer, zAt, layer
   el.addEventListener('pointerup', () => { drag = null; });
   el.addEventListener('wheel', (e) => { if (st.active) { st.dist = Math.min(25, Math.max(1.8, st.dist * (e.deltaY > 0 ? 1.12 : 1 / 1.12))); e.preventDefault(); } }, { passive: false });
 
-  const ray = new THREE.Raycaster();
-  function spawnPoint() {   // ground at the centre of the view, else Rua Maranhão in front of the campus
-    ray.setFromCamera(new THREE.Vector2(0, 0), camera);
-    const h = ray.intersectObjects(ownMeshes, false)[0];
-    let x = 20, y = 106;
-    if (h && Math.hypot(h.point.x, h.point.z) < 620) { x = h.point.x; y = -h.point.z; }
-    else if (Math.hypot(controls.target.x, controls.target.z) < 620) { x = controls.target.x; y = -controls.target.z; }
-    return freeSpot(x, y);
+  const ray = new THREE.Raycaster(), V3 = new THREE.Vector3(), V3b = new THREE.Vector3(), MAXR = 610;
+  // heading of the camera on the ground plane (scene x, z); looking straight down -> use the screen-up direction
+  function heading() {
+    camera.getWorldDirection(V3); let hx = V3.x, hz = V3.z;
+    if (Math.hypot(hx, hz) < 0.3) { V3b.set(0, 1, 0).applyQuaternion(camera.quaternion); hx = V3b.x; hz = V3b.z; if (Math.hypot(hx, hz) < 1e-3) { hx = 0; hz = -1; } }
+    return Math.atan2(hx, hz);
+  }
+  // where the camera is looking: centre-of-screen ray vs terrain (and buildings); fallback = ground below the camera
+  function spawnPoint() {
+    camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(0, 0), camera); ray.far = 20000;
+    const core = ownMeshes.slice(0, -1), t1 = ray.intersectObjects(core, false)[0] || ray.intersectObject(ownMeshes[ownMeshes.length - 1], false)[0];
+    const b = pickMeshes ? ray.intersectObjects(pickMeshes, true)[0] : null;
+    let x = camera.position.x, y = -camera.position.z, how = 'abaixo da câmera';
+    if (t1 && Math.hypot(t1.point.x, t1.point.z) < MAXR) { x = t1.point.x; y = -t1.point.z; how = 'ponto do terreno no centro da tela'; }
+    if (b && (!t1 || b.distance < t1.distance - 0.3) && Math.hypot(b.point.x, b.point.z) < MAXR) {   // a building is in the way
+      const roof = b.face && Math.abs(b.face.normal.y) > 0.5, hx = camera.position.x - b.point.x, hz = camera.position.z - b.point.z, hl = Math.hypot(hx, hz) || 1;
+      const o = roof ? 0 : 1.2; x = b.point.x + hx / hl * o; y = -(b.point.z + hz / hl * o); how = roof ? 'telhado no centro da tela: vaga livre mais próxima' : 'em frente ao prédio no centro da tela';
+    }
+    const rr = Math.hypot(x, y); if (rr > MAXR) { x *= MAXR / rr; y *= MAXR / rr; how += ' (limitado à área do mapa)'; }
+    const p = freeSpot(x, y); st.spawnInfo = { how, wanted: [+x.toFixed(1), +y.toFixed(1)], nudged: +Math.hypot(p.x - x, p.y - y).toFixed(1) };
+    return p;
   }
   function toggle(force) {
     const on = force !== undefined ? force : !st.active;
     if (on === st.active) return;
     st.active = on;
     if (on) {
-      const p = spawnPoint(); st.x = p.x; st.y = p.y; st.Y = ground(p.x, p.y); st.vy = 0; st.grounded = true; st.speed = 0;
-      const dir = new THREE.Vector3(); camera.getWorldDirection(dir); st.yaw = Math.atan2(-dir.x, -dir.z); st.face = Math.atan2(dir.x, dir.z); st.pitch = 0.3; st.dist = 5.5;
-      controls.enabled = false; body.visible = true; play('idle', 0);
+      const h = heading(), p = spawnPoint(); st.x = p.x; st.y = p.y; st.Y = ground(p.x, p.y); st.vy = 0; st.grounded = true; st.speed = 0;
+      st.face = h; st.yaw = h + Math.PI; st.pitch = 0.3; st.dist = 5.5;
+      controls.enabled = false; body.visible = true; model.visible = true; play('idle', 0);
     } else {
       controls.enabled = true; body.visible = false; keys.clear();
-      controls.target.set(st.x, st.Y + 1, -st.y); camera.position.set(st.x + 40, st.Y + 45, -st.y + 40); controls.update();
+      const d = 30; controls.target.set(st.x, st.Y + 1, -st.y); camera.position.set(st.x + Math.sin(st.yaw) * d, st.Y + 24, -st.y + Math.cos(st.yaw) * d); controls.update();
     }
     onMode(on);
   }
@@ -116,7 +138,7 @@ export async function createWalk({ scene, camera, controls, renderer, zAt, layer
     const fx = -Math.sin(st.yaw), fy = Math.cos(st.yaw), rx = Math.cos(st.yaw), ry = Math.sin(st.yaw);
     let mx = fx * fwd + rx * side, my = fy * fwd + ry * side; const ml = Math.hypot(mx, my);
     const target = ml > 0 ? (run ? RUN : WALK) : 0; if (ml > 0) { mx /= ml; my /= ml; }
-    st.speed += (target - st.speed) * Math.min(1, dt * (target > st.speed ? 6 : 10));
+    st.speed += (target - st.speed) * Math.min(1, dt * (target > st.speed ? 5 : 10));
     if (ml > 0) { const want = Math.atan2(mx, -my); let d = want - st.face; d = Math.atan2(Math.sin(d), Math.cos(d)); st.face += d * Math.min(1, dt * 12); }
     const vx = Math.sin(st.face) * st.speed, vy = -Math.cos(st.face) * st.speed;   // scene facing -> local velocity
     const steps = Math.max(1, Math.ceil(st.speed * dt / 0.15)); const p = { x: st.x, y: st.y };
@@ -126,8 +148,8 @@ export async function createWalk({ scene, camera, controls, renderer, zAt, layer
     const g = ground(st.x, st.y);
     if (st.grounded && k('Space')) { st.vy = JUMP_V; st.grounded = false; play('jump', 0.1); }
     if (!st.grounded) { st.vy -= G * dt; st.Y += st.vy * dt; if (st.Y <= g && st.vy <= 0) { st.Y = g; st.vy = 0; st.grounded = true; } }
-    else st.Y += (g - st.Y) * Math.min(1, dt * 18);   // follows terrain; steps up the 15 cm curb smoothly
-    if (st.grounded) { if (st.speed > 3.0) { play('sprint'); cur.timeScale = st.speed / RUN * 1.1; } else if (st.speed > 0.25) { play('walk'); cur.timeScale = Math.max(0.5, st.speed / WALK); } else play('idle'); }
+    else st.Y += (g - st.Y) * Math.min(1, dt * 24);   // follows terrain; steps up the 15 cm curb smoothly
+    if (st.grounded) { if (st.speed > 4.0) { play('sprint'); cur.timeScale = Math.min(1.7, Math.max(1.0, st.speed / RUN * 1.6)); } else if (st.speed > 0.25) { play('walk'); cur.timeScale = Math.min(1.6, Math.max(0.5, st.speed / 1.4)); } else play('idle'); }
     else if (st.vy < -1 && act.fall) play('fall', 0.25);
     mixer.update(dt);
     body.position.set(st.x, st.Y, -st.y); body.rotation.y = st.face;
@@ -146,5 +168,5 @@ export async function createWalk({ scene, camera, controls, renderer, zAt, layer
     let X = hx + sx * f, Zl = hy - sz * f, Y = hY + sy * f; Y = Math.max(Y, zAt(X, Zl) + 0.4);
     camera.position.set(X, Y, -Zl); camera.lookAt(st.focus);
   }
-  return { st, toggle, update, keys, ground, get active() { return st.active; }, get focus() { return st.focus; } };
+  return { st, toggle, update, keys, ground, speeds: { walk: WALK, run: RUN }, get active() { return st.active; }, get focus() { return st.focus; } };
 }

@@ -1,4 +1,4 @@
-# Teresópolis Explorer v10.1 (protótipo)
+# Teresópolis Explorer v10.2 (protótipo)
 
 Cena 3D num raio de ~640 m em volta do Campus Alto (centro -22.4340, -42.9793), em three.js r187.
 Abra servindo a pasta por HTTP (ex.: `python3 -m http.server` e abrir /v10/); por file:// o fetch dos dados não funciona.
@@ -12,15 +12,17 @@ Abra servindo a pasta por HTTP (ex.: `python3 -m http.server` e abrir /v10/); po
 - **Piscinas** do OSM (leisure=swimming_pool).
 - **Base**: padrão = relevo próprio (GLO-30 refinado com curvas IBGE) + ortofoto IBGE 2006 1 m. Botão "Google 3D" troca para Google Photorealistic 3D Tiles (Cesium ion) mantendo os nossos objetos.
 
-## v10.1: modo Andar e sensibilidade
-- Botões **Voar / Andar** (ou tecla **F**). Ao entrar em Andar, o personagem nasce no chão no centro da vista (ou na R. Maranhão, em frente ao campus); ao voltar para Voar, a câmera orbital volta para perto dele.
+## v10.2: desempenho, correr mais rápido e spawn onde a câmera está
+- **Desempenho**: de ~13,6 milhões de triângulos por quadro (54 chamadas) para ~0,3–0,56 M (~90–210 chamadas) no preset Média. Árvores e carros agora têm 3 níveis de detalhe por distância (modelo completo perto, bloco simples a média distância, octaedro para árvores longe), cortados por frustum na CPU (reconstruídos no máximo a cada 60 ms quando a câmera se mexe) e só os próximos projetam sombra; prédios, ruas, calçadas e meio-fios foram divididos em blocos com frustum culling; o relevo de 5 m foi dividido em 4x4 pedaços; o mapa de sombra só é redesenhado quando muda (câmera de voo parada = sem passe de sombra).
+- **Qualidade** (botões Baixa / Média / Alta, salva em localStorage; padrão Média): resolução da imagem (0,75× / 1× do devicePixelRatio até 1 / até 2), sombras (desligadas / 2048 / 4096), distância dos níveis de detalhe das árvores (35 e 130 m / 70 e 250 m / 140 e 450 m) e dos carros (30 / 60 / 130 m), metade das árvores distantes na Baixa e anisotropia das texturas (2 / 4 / 16).
+- **Andar**: botões Voar / Andar (ou tecla F). Ao apertar F o personagem nasce no chão **onde a câmera está olhando**: raio do centro da tela contra o relevo (e os prédios); se ele bate numa parede, nasce 1,2 m na frente dela; se bate num telhado ou cai dentro de prédio ou carro, vai para a vaga livre mais próxima; se não bate em nada (céu), nasce no chão logo abaixo da câmera; sempre dentro de 610 m do centro. Ele nasce virado para a direção da câmera. Ao voltar para Voar, a câmera orbital fica a 30 m atrás dele, olhando para ele.
 - Personagem: Kenney Mini Characters (character-male-a, CC0), com animações idle, walk, sprint, jump e fall; altura 1,75 m.
 - Controles: W A S D ou setas (relativos à câmera), Shift corre, Espaço pula, arrastar o mouse gira a câmera, roda aproxima.
-- Velocidades: andar 1,4 m/s, correr 5,0 m/s; pulo 4,2 m/s com g = 9,81.
+- Velocidades: andar 1,6 m/s, correr 9,5 m/s; pulo 4,2 m/s com g = 9,81. A animação de corrida acelera até 1,7× conforme a velocidade.
 - Chão: relevo próprio + 3 cm na rua, 15 cm na calçada (sobe o meio-fio suavemente), 5 cm em caminhos (grade de 0,5 m).
 - Colisão 2D (raio 0,32 m) com as paredes dos prédios e com a caixa de cada carro; árvores não colidem.
 - Câmera em terceira pessoa encurta quando uma parede fica entre ela e o personagem; colada na parede, esconde o corpo.
-- Sliders de **Sensibilidade** (voar: girar/mover/zoom da câmera orbital; andar: girar com o mouse), de 0,2× a 3×, salvos no localStorage do navegador.
+- Sliders de **Sensibilidade** (voar: girar/mover/zoom da câmera orbital; andar: girar com o mouse), de 0,2× a 3×, salvos no localStorage.
 
 ## Regra das alturas
 - Fonte: Google Open Buildings 2.5D Temporal 2023 (percentil 75 dentro da pegada, presença > 0,5), disponível para 1.410 dos 1.640 prédios da Overture no raio.
@@ -30,6 +32,6 @@ Abra servindo a pasta por HTTP (ex.: `python3 -m http.server` e abrir /v10/); po
 - Base do prédio = menor cota do terreno na pegada - 0,6 m; topo = cota média + altura.
 
 ## Reprodução
-pipeline/ tem as fontes do app (main.js, walk.js, tiles3d.js, template.html, build.mjs). pipeline/buildings.py (venv com pyarrow) -> data/buildings_v10.json; pipeline/scene.py (venv com scipy/rasterio) -> data/scene_v10.json; `node build.mjs <saída> [VAR_DO_TOKEN]` -> index.html + data/ + assets/. Ruas do OSM baixadas pela API 0.6 /map em 13/12/2026.
+pipeline/ tem as fontes do app (main.js, walk.js, lod.js, tiles3d.js, template.html, build.mjs). pipeline/buildings.py (venv com pyarrow) -> data/buildings_v10.json; pipeline/scene.py (venv com scipy/rasterio) -> data/scene_v10.json; `node build.mjs <saída> [VAR_DO_TOKEN]` -> index.html + data/ + assets/. Ruas do OSM baixadas pela API 0.6 /map em 13/12/2026.
 
 Créditos e licenças: ver CREDITS.md.
