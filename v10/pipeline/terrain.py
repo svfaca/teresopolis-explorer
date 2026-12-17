@@ -1,14 +1,14 @@
 # v10.3 terrain: v9 grid (GLO-30 refined with IBGE BC25 10 m contours) + smooth longitudinal profile for road corridors.
-# Run with /workspace/unifeso-explorer/venv/bin/python. Writes data/terrain_v10.json and data/perfis_v10.json.
+# Run with python3. Writes data/terrain_v10.json and data/perfis_v10.json.
 # Why: GLO-30 is a radar surface model (DSM). Along R. Sebastiao Lacerda the campus blocks (12.8-17 m tall) and the
 # trees lift it by several metres; only one 10 m contour (910 m) crosses the street, so the v9 refinement could not
 # remove a ~9 m step between the school pitch and the campus (y -95..-55). Here the street gets a profile fitted to the
 # IBGE contours (and their single crossing on the street), smoothed, and the terrain around it is blended into it.
-import json, base64, math, xml.etree.ElementTree as ET, numpy as np, shapely
+import os, json, base64, math, xml.etree.ElementTree as ET, numpy as np, shapely
 from shapely.geometry import LineString, Point, shape
 from shapely.ops import unary_union
 from pyproj import Transformer
-W='/workspace/te-v10/'; V9='/workspace/unifeso-explorer/v9/'
+W='/workspace/te-v10/'; V9=os.environ.get('TE_V9_DIR', '/workspace/te-v9/')
 E0,N0=707973,7517736
 T=Transformer.from_crs(4326,31983,always_xy=True)
 t9=json.load(open(V9+'data/terrain.json')); var=t9['variantes']['glo30_refinado']

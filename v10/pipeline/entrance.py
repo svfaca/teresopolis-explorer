@@ -1,5 +1,5 @@
 # v10.3 front entrance (Street View "1309 R. Sebastiao Lacerda", jul/2024): reusable glTF/PBR modules + placement data.
-# Run with /workspace/unifeso-explorer/venv/bin/python after pipeline/terrain.py and before pipeline/scene.py.
+# Run with python3 after pipeline/terrain.py and before pipeline/scene.py.
 # Position: OSM has no gate/entrance node here. The campus internal road (OSM way/822525951, service=parking_aisle) is the
 # only one that leaves the campus polygon (way/208794812) onto R. Sebastiao Lacerda between the school pitch (way/560309418,
 # fenced) and the 4-storey block way/548866230; that matches the photo (block on the left, fenced pitch on the right).

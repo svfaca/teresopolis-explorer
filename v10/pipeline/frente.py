@@ -1,7 +1,7 @@
 #! /usr/bin/env python
 # v10.3b: continuation of the campus front boundary on R. Sebastiao Lacerda, from the v10.3 wall/fence ends to near R. Maranhao,
 # plus the back gate. Run AFTER pipeline/entrance.py and pipeline/scene.py (it reads the modelled sidewalk from data/scene_v10.json),
-# with /workspace/unifeso-explorer/venv/bin/python. Adds assets/entrada/portao_fundos.glb and the "frente" block to data/entrada_v10.json.
+# with python3. Adds assets/entrada/portao_fundos.glb and the "frente" block to data/entrada_v10.json.
 # Line: back edge of the modelled sidewalk on the campus side (the v10.3 entrance modules sit on the same line, v ~ 0..0.2).
 # Back gate: OSM node 7927263556 (barrier=gate) on the parking aisle way/822525950, which leaves the street and crosses the
 # campus west boundary (way/208794812) ~3 m south of the Ceso polygon (way/208795606). The modelled sidewalk is interrupted by
