@@ -23,6 +23,7 @@
 | ambientCG **Grass004** (1K), talude verde atrás do muro da entrada | assets/tex/grass_* | https://ambientcg.com/a/Grass004 | **CC0 1.0** |
 | ambientCG **PaintedMetal004** (1K, só normal), portão e grades metálicas | assets/tex/metal_normal.jpg | https://ambientcg.com/a/PaintedMetal004 | **CC0 1.0** |
 | Modelos próprios da entrada (portal/guarita, muro com talude, muro, painel de cerca), feitos por código em pipeline/entrance.py | assets/entrada/*.glb | geometria própria | próprio (mesmo repositório) |
+| Portão dos fundos (dois postes e duas folhas de grade), modelo próprio feito por código em pipeline/frente.py | assets/entrada/portao_fundos.glb | geometria própria | próprio |
 | Tela soldada azul da cerca, textura procedural própria | assets/entrada/tela.png | gerada em pipeline/entrance.py | próprio |
 | Draco decoder (three.js r187) | assets/draco/* | three.js / Google Draco | MIT / Apache-2.0 |
 

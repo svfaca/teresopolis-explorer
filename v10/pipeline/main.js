@@ -170,18 +170,22 @@ async function main() {
   // ---------- v10.3: front entrance (reusable glTF modules in assets/entrada, placed by data/entrada_v10.json) ----------
   const entrance = await (async () => {
     const ldr = new GLTFLoader(), mods = {}, byMat = new Map(), G = ENT.portao, U = ENT.u_dir, Vd = ENT.v_dir;
-    for (const it of ENT.itens) if (!mods[it.asset]) mods[it.asset] = await ldr.loadAsync('assets/entrada/' + it.asset + '.glb');
+    const ITEMS = ENT.itens.concat(ENT.frente ? ENT.frente.itens : []);   // v10.3b: front wall continuation + back gate
+    for (const it of ITEMS) if (!mods[it.asset]) mods[it.asset] = await ldr.loadAsync('assets/entrada/' + it.asset + '.glb');
     const basis = new THREE.Matrix4().makeBasis(new THREE.Vector3(U[0], 0, -U[1]), new THREE.Vector3(0, 1, 0), new THREE.Vector3(Vd[0], 0, -Vd[1]));
-    const BOX = { portal: [[2.5, 3.0, -0.25, 0.25, 3.5], [-3.0, -2.5, -0.25, 0.25, 3.5], [-5.6, -3.0, 0, 2.8, 2.85]], muro_talude: [[0, 4, 0, 1.5, 2.6]], muro: [[0, 4, 0, 0.25, 2.0]], cerca_painel: [[0, 2.5, -0.08, 0.08, 2.3]] };
-    for (const it of ENT.itens) {
-      const len = it.asset === 'cerca_painel' ? 2.5 : it.asset === 'portal' ? 0 : 4, um = it.u + len / 2;
-      const ox = G[0] + U[0] * it.u, oy = G[1] + U[1] * it.u, z0 = zAt(G[0] + U[0] * um, G[1] + U[1] * um) + (it.asset === 'portal' ? 0.03 : 0);
-      const M = basis.clone().setPosition(ox, z0, -oy);
+    const BOX = { portal: [[2.5, 3.0, -0.25, 0.25, 3.5], [-3.0, -2.5, -0.25, 0.25, 3.5], [-5.6, -3.0, 0, 2.8, 2.85]], muro_talude: [[0, 4, 0, 1.5, 2.6]], muro: [[0, 4, 0, 0.25, 2.0]], portao_fundos: [[-2.4, -2.0, -0.2, 0.2, 2.2], [2.0, 2.4, -0.2, 0.2, 2.2], [-2.03, -1.97, 0, 2.0, 1.9], [1.97, 2.03, 0, 2.0, 1.9]], cerca_painel: [[0, 2.5, -0.08, 0.08, 2.3]] };
+    for (const it of ITEMS) {
+      const len = it.asset === 'cerca_painel' ? 2.5 : (it.asset === 'portal' || it.asset === 'portao_fundos') ? 0 : 4, um = it.u + len / 2, iv = it.v || 0;
+      const ox = G[0] + U[0] * it.u + Vd[0] * iv, oy = G[1] + U[1] * it.u + Vd[1] * iv;
+      const z0 = zAt(G[0] + U[0] * um + Vd[0] * iv, G[1] + U[1] * um + Vd[1] * iv) + (it.asset === 'portal' || it.asset === 'portao_fundos' ? 0.03 : 0);
+      const rot = it.rot || 0, sc = it.s || 1;   // v10.3b items follow the sidewalk back edge: rotated and stretched along the module
+      const M = basis.clone().multiply(new THREE.Matrix4().makeRotationY(-rot)).multiply(new THREE.Matrix4().makeScale(sc, 1, 1)).setPosition(ox, z0, -oy);
       mods[it.asset].scene.updateMatrixWorld(true);
       mods[it.asset].scene.traverse((o) => { if (!o.isMesh) return; const k = o.material.name; if (!byMat.has(k)) byMat.set(k, { mat: o.material, geos: [] });
         byMat.get(k).geos.push(o.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(M, o.matrixWorld))); });
+      const ca = Math.cos(rot), sa = Math.sin(rot);
       for (const [a, b, c, d, h] of BOX[it.asset] || []) {   // collision boxes for walk mode
-        const ring = [[a, c], [b, c], [b, d], [a, d]].map(([u, v]) => [ox + U[0] * (u - 0) + Vd[0] * v, oy + U[1] * (u - 0) + Vd[1] * v]);
+        const ring = [[a * sc, c], [b * sc, c], [b * sc, d], [a * sc, d]].map(([u, v]) => [u * ca - v * sa, u * sa + v * ca]).map(([u, v]) => [ox + U[0] * u + Vd[0] * v, oy + U[1] * u + Vd[1] * v]);
         bodies.push({ ring, zt: z0 + h });
       }
     }
@@ -273,6 +277,10 @@ async function main() {
     rua: [P(-53, -118, 3.2), P(-50, 10, 3)], avenida: [P(69, -40, 4.5), P(65, 100, 2)], perto: [P(42, 104, 5), P(5, 109, 0.5)],
     // v10.3: from about where the Street View photo "1309 R. Sebastião Lacerda" was taken (street, west half), facing the gate
     entrada: [P(ENT.portao[0] - 8.5, ENT.portao[1] - 3.5, 2.5), P(ENT.portao[0], ENT.portao[1] + 0.5, 2.4)] };
+  if (ENT.frente) {   // v10.3b: back gate, from the street side
+    const PF = ENT.frente.portao_fundos, gx = ENT.portao[0] + ENT.u_dir[0] * PF.u + ENT.v_dir[0] * PF.v, gy = ENT.portao[1] + ENT.u_dir[1] * PF.u + ENT.v_dir[1] * PF.v;
+    V.fundos = [P(gx - ENT.v_dir[0] * 11 + ENT.u_dir[0] * 1.5, gy - ENT.v_dir[1] * 11 + ENT.u_dir[1] * 1.5, 2.6), P(gx + ENT.v_dir[0] * 1.5, gy + ENT.v_dir[1] * 1.5, 1.6)];
+  }
   function setView(k, eye, tgt) { const [e, t] = eye ? [eye, tgt] : V[k]; camera.position.set(...e); controls.target.set(...t); controls.update(); }
   setView('obliqua');
   document.querySelectorAll('[data-v]').forEach((b) => b.onclick = () => setView(b.dataset.v));

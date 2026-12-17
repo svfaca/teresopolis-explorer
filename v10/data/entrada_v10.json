@@ -99,5 +99,304 @@
    12.0
   ],
   "obs": "meio-fio pintado de amarelo dos dois lados do portão (foto)"
+ },
+ "frente": {
+  "_leia": "v10.3b: muro da frente continuado ate perto da R. Maranhao + portao dos fundos. Mesmo sistema u,v da entrada. Cada item: u,v do inicio do modulo (portao_fundos: centro), rot = giro em radianos no plano (0 = eixo u), s = escala ao longo do modulo.",
+  "linha": "borda de tras da calcada modelada do lado do campus (data/scene_v10.json), a mesma linha dos modulos da entrada v10.3; segue a direcao da frente do poligono do campus (way/208794812) e do Ceso (way/208795606), ~1,5 m para dentro dele",
+  "trechos": [
+   {
+    "u": [
+     15.0,
+     127.6
+    ],
+    "modulo": "muro_talude",
+    "comprimento_m": 112.6,
+    "estilo": "suposicao: repetido o muro branco com talude verde ao norte do portao principal (foto jul/2024); sem foto deste trecho"
+   },
+   {
+    "u": [
+     127.6,
+     132.4
+    ],
+    "modulo": "portao_fundos",
+    "obs": "vao livre 4,0 m entre postes"
+   },
+   {
+    "u": [
+     132.4,
+     161.0
+    ],
+    "modulo": "muro",
+    "comprimento_m": 28.6,
+    "estilo": "suposicao: muro branco liso (modulo muro), sem talude, na frente do Ceso; sem foto"
+   }
+  ],
+  "portao_fundos": {
+   "u": 130.0,
+   "v": 1.441,
+   "no_osm": "7927263556",
+   "no_osm_uv": [
+    129.87,
+    3.32
+   ],
+   "via_osm": "way/822525950 (service=parking_aisle)",
+   "evidencia": "no OSM barrier=gate 7927263556 sobre a via de servico way/822525950, que sai da R. Sebastiao Lacerda e cruza a borda oeste do campus ~3 m ao sul do poligono do Ceso; a calcada modelada e interrompida por essa via em u 128..132",
+   "estado": "aberto: duas folhas de grade giradas 90 graus para dentro do campus, vao livre para o modo Andar"
+  },
+  "itens": [
+   {
+    "asset": "muro_talude",
+    "u": 15.0,
+    "v": 0.0,
+    "rot": 0.01372,
+    "s": 1.0054
+   },
+   {
+    "asset": "muro_talude",
+    "u": 19.021,
+    "v": 0.055,
+    "rot": 0.01372,
+    "s": 1.0054
+   },
+   {
+    "asset": "muro_talude",
+    "u": 23.043,
+    "v": 0.11,
+    "rot": 0.01372,
+    "s": 1.0054
+   },
+   {
+    "asset": "muro_talude",
+    "u": 27.064,
+    "v": 0.166,
+    "rot": 0.01372,
+    "s": 1.0054
+   },
+   {
+    "asset": "muro_talude",
+    "u": 31.086,
+    "v": 0.221,
+    "rot": 0.01372,
+    "s": 1.0054
+   },
+   {
+    "asset": "muro_talude",
+    "u": 35.107,
+    "v": 0.276,
+    "rot": 0.01372,
+    "s": 1.0054
+   },
+   {
+    "asset": "muro_talude",
+    "u": 39.128,
+    "v": 0.331,
+    "rot": 0.01372,
+    "s": 1.0054
+   },
+   {
+    "asset": "muro_talude",
+    "u": 43.15,
+    "v": 0.386,
+    "rot": 0.01372,
+    "s": 1.0054
+   },
+   {
+    "asset": "muro_talude",
+    "u": 47.171,
+    "v": 0.442,
+    "rot": 0.01372,
+    "s": 1.0054
+   },
+   {
+    "asset": "muro_talude",
+    "u": 51.193,
+    "v": 0.497,
+    "rot": 0.01372,
+    "s": 1.0054
+   },
+   {
+    "asset": "muro_talude",
+    "u": 55.214,
+    "v": 0.552,
+    "rot": 0.01372,
+    "s": 1.0054
+   },
+   {
+    "asset": "muro_talude",
+    "u": 59.235,
+    "v": 0.607,
+    "rot": 0.01372,
+    "s": 1.0054
+   },
+   {
+    "asset": "muro_talude",
+    "u": 63.257,
+    "v": 0.662,
+    "rot": 0.01372,
+    "s": 1.0054
+   },
+   {
+    "asset": "muro_talude",
+    "u": 67.278,
+    "v": 0.718,
+    "rot": 0.01372,
+    "s": 1.0054
+   },
+   {
+    "asset": "muro_talude",
+    "u": 71.299,
+    "v": 0.773,
+    "rot": 0.01372,
+    "s": 1.0054
+   },
+   {
+    "asset": "muro_talude",
+    "u": 75.321,
+    "v": 0.828,
+    "rot": 0.01372,
+    "s": 1.0054
+   },
+   {
+    "asset": "muro_talude",
+    "u": 79.342,
+    "v": 0.883,
+    "rot": 0.01372,
+    "s": 1.0054
+   },
+   {
+    "asset": "muro_talude",
+    "u": 83.364,
+    "v": 0.938,
+    "rot": 0.01372,
+    "s": 1.0054
+   },
+   {
+    "asset": "muro_talude",
+    "u": 87.385,
+    "v": 0.993,
+    "rot": 0.01328,
+    "s": 1.0054
+   },
+   {
+    "asset": "muro_talude",
+    "u": 91.406,
+    "v": 1.047,
+    "rot": 0.0114,
+    "s": 1.0054
+   },
+   {
+    "asset": "muro_talude",
+    "u": 95.428,
+    "v": 1.093,
+    "rot": 0.0114,
+    "s": 1.0054
+   },
+   {
+    "asset": "muro_talude",
+    "u": 99.449,
+    "v": 1.139,
+    "rot": 0.0114,
+    "s": 1.0054
+   },
+   {
+    "asset": "muro_talude",
+    "u": 103.471,
+    "v": 1.184,
+    "rot": 0.0114,
+    "s": 1.0054
+   },
+   {
+    "asset": "muro_talude",
+    "u": 107.492,
+    "v": 1.23,
+    "rot": 0.0114,
+    "s": 1.0054
+   },
+   {
+    "asset": "muro_talude",
+    "u": 111.514,
+    "v": 1.276,
+    "rot": 0.0114,
+    "s": 1.0054
+   },
+   {
+    "asset": "muro_talude",
+    "u": 115.535,
+    "v": 1.322,
+    "rot": 0.0114,
+    "s": 1.0054
+   },
+   {
+    "asset": "muro_talude",
+    "u": 119.557,
+    "v": 1.368,
+    "rot": 0.0114,
+    "s": 1.0054
+   },
+   {
+    "asset": "muro_talude",
+    "u": 123.578,
+    "v": 1.414,
+    "rot": 0.01135,
+    "s": 1.0054
+   },
+   {
+    "asset": "portao_fundos",
+    "u": 130.0,
+    "v": 1.441,
+    "rot": 0.0,
+    "s": 1.0
+   },
+   {
+    "asset": "muro",
+    "u": 132.4,
+    "v": 1.468,
+    "rot": -0.00674,
+    "s": 1.0215
+   },
+   {
+    "asset": "muro",
+    "u": 136.486,
+    "v": 1.441,
+    "rot": -0.00675,
+    "s": 1.0215
+   },
+   {
+    "asset": "muro",
+    "u": 140.571,
+    "v": 1.413,
+    "rot": -0.00675,
+    "s": 1.0215
+   },
+   {
+    "asset": "muro",
+    "u": 144.657,
+    "v": 1.385,
+    "rot": -0.00675,
+    "s": 1.0215
+   },
+   {
+    "asset": "muro",
+    "u": 148.743,
+    "v": 1.358,
+    "rot": -0.00676,
+    "s": 1.0215
+   },
+   {
+    "asset": "muro",
+    "u": 152.829,
+    "v": 1.33,
+    "rot": -0.00675,
+    "s": 1.0215
+   },
+   {
+    "asset": "muro",
+    "u": 156.914,
+    "v": 1.303,
+    "rot": -0.00718,
+    "s": 1.0215
+   }
+  ],
+  "comprimento_adicionado_m": 141.2
  }
 }
