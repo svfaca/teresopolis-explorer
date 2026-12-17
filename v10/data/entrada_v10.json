@@ -1,0 +1,103 @@
+{
+ "_leia": "Entrada frontal (Street View jul/2024, \"1309 R. Sebastião Lacerda\"). Coordenadas locais EPSG:31983 menos (707973, 7517736). u = ao longo da rua (+ norte), v = para dentro do campus; cada item é um glTF em assets/entrada/ com origem no chão, eixo X = u, Z = v.",
+ "localizacao": {
+  "metodo": "OSM não marca portão aqui. Usado o cruzamento da via interna do campus (way/822525951, service=parking_aisle) com a borda de trás da calçada modelada (eixo da R. Sebastião Lacerda + 3 m de meia pista + 2 m de calçada). É a única via que sai do polígono do campus (way/208794812) nessa rua entre a quadra cercada da escola (way/560309418) e o bloco de 4 andares way/548866230, como na foto.",
+  "no_juncao": "7680148485",
+  "borda_poligono_campus_m": 1.9
+ },
+ "portao": [
+  -44.9,
+  -60.65
+ ],
+ "u_dir": [
+  -0.01712,
+  0.99985
+ ],
+ "v_dir": [
+  0.99985,
+  0.01712
+ ],
+ "medidas": "estimadas pela foto (vão 5 m, placa 6.2 x 1.6 m a 3.3 m, guarita 2.6 x 2.8 x 2.7 m, muro 1.7 m com talude verde, tela azul 2.3 m); não medidas em campo",
+ "itens": [
+  {
+   "asset": "portal",
+   "u": 0.0
+  },
+  {
+   "asset": "muro_talude",
+   "u": 3.0
+  },
+  {
+   "asset": "muro_talude",
+   "u": 7.0
+  },
+  {
+   "asset": "muro_talude",
+   "u": 11.0
+  },
+  {
+   "asset": "muro",
+   "u": -9.6
+  },
+  {
+   "asset": "cerca_painel",
+   "u": -12.1
+  },
+  {
+   "asset": "cerca_painel",
+   "u": -14.6
+  },
+  {
+   "asset": "cerca_painel",
+   "u": -17.1
+  },
+  {
+   "asset": "cerca_painel",
+   "u": -19.6
+  },
+  {
+   "asset": "cerca_painel",
+   "u": -22.1
+  },
+  {
+   "asset": "cerca_painel",
+   "u": -24.6
+  },
+  {
+   "asset": "cerca_painel",
+   "u": -27.1
+  },
+  {
+   "asset": "cerca_painel",
+   "u": -29.6
+  },
+  {
+   "asset": "cerca_painel",
+   "u": -32.1
+  },
+  {
+   "asset": "cerca_painel",
+   "u": -34.6
+  }
+ ],
+ "arvore": {
+  "u": -7.5,
+  "v": 4.0,
+  "h": 7.0,
+  "obs": "árvore atrás da guarita na foto; posição aproximada"
+ },
+ "calcada_portao": {
+  "u": [
+   -3.1,
+   3.1
+  ],
+  "obs": "rebaixo da calçada no vão do portão"
+ },
+ "meio_fio_amarelo": {
+  "u": [
+   -10.0,
+   12.0
+  ],
+  "obs": "meio-fio pintado de amarelo dos dois lados do portão (foto)"
+ }
+}

@@ -1,4 +1,4 @@
-// Teresópolis Explorer v10 (protótipo local). Eixos da cena: X = leste (m), Y = altitude − zRef, Z = −norte. Origem EPSG:31983 E 707973 / N 7517736.
+// Teresópolis Explorer v10.3 (protótipo). Eixos da cena: X = leste (m), Y = altitude − zRef, Z = −norte. Origem EPSG:31983 E 707973 / N 7517736.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -16,7 +16,7 @@ const hashStr = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) 
 main().catch((e) => { $('loading').textContent = 'Erro: ' + (e && e.message || e); console.error(e); });
 
 async function main() {
-  const [TER, SC, BL] = await Promise.all(['data/terrain_v10.json', 'data/scene_v10.json', 'data/buildings_v10.json'].map((u) => fetch(u).then((r) => r.json())));
+  const [TER, SC, BL, ENT] = await Promise.all(['data/terrain_v10.json', 'data/scene_v10.json', 'data/buildings_v10.json', 'data/entrada_v10.json'].map((u) => fetch(u).then((r) => r.json())));
   // ---------- terrain ----------
   function dec(s) { const b = atob(s), n = b.length >> 1, o = new Float32Array(n); for (let i = 0; i < n; i++) { let v = b.charCodeAt(2 * i) | (b.charCodeAt(2 * i + 1) << 8); if (v & 0x8000) v -= 0x10000; o[i] = 800 + v / 10; } return o; }
   const K = TER.nucleo, C = TER.contexto; K.z = dec(K.z); C.z = dec(C.z);
@@ -94,18 +94,22 @@ async function main() {
   const matRoad = pbr('asphalt', 5, '#e6e6e6', -2), matSide = pbr('concrete', 2.5, '#d9d6cf', -3), matPath = pbr('paving', 3, '#ffffff', -2);
   L.vias.add(flatLayer(SC.layers.road, 0.03, matRoad), flatLayer(SC.layers.sidewalk, SW, matSide), flatLayer(SC.layers.path, 0.05, matPath));
   if (SC.layers.parking) L.vias.add(flatLayer(SC.layers.parking, 0.03, matRoad));
+  // v10.3: paralelepípedo (granite setts) where Street View shows it: R. Sebastião Lacerda + entrance apron
+  if (SC.layers.cobble) L.vias.add(flatLayer(SC.layers.cobble, 0.03, pbr('cobble', 2.2, '#cfd2d4', -2)));
   L.vias.add(flatLayer(SC.layers.pool, 0.04, new THREE.MeshStandardMaterial({ color: '#3fa6c6', roughness: 0.15, metalness: 0.1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
-  { // curbs: vertical faces from road level to sidewalk top, only where the sidewalk faces a road
-    const s = b64f(SC.layers.curb), pos = [], uv = [];
+  function curbLayer(b64, cm) { // curbs: vertical faces from road level to sidewalk top, only where the sidewalk faces a road
+    const s = b64f(b64), pos = [], uv = [];
     for (let k = 0; k < s.length; k += 4) {
       const [x1, y1, x2, y2] = [s[k], s[k + 1], s[k + 2], s[k + 3]], z1 = zAt(x1, y1), z2 = zAt(x2, y2), d = Math.hypot(x2 - x1, y2 - y1);
       pos.push(x1, z1, -y1, x2, z2, -y2, x2, z2 + SW, -y2, x1, z1, -y1, x2, z2 + SW, -y2, x1, z1 + SW, -y1);
       uv.push(0, 0, d, 0, d, SW, 0, 0, d, SW, 0, SW);
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals();
-    const cm = pbr('concrete', 1, '#c8c5be', 0); cm.side = THREE.DoubleSide; cm.polygonOffset = false;
+    cm.side = THREE.DoubleSide; cm.polygonOffset = false;
     L.vias.add(splitGeo(g, 320, cm));
   }
+  curbLayer(SC.layers.curb, pbr('concrete', 1, '#c8c5be', 0));
+  if (SC.layers.curb_amarelo) curbLayer(SC.layers.curb_amarelo, pbr('concrete', 1, '#f2c230', 0));   // yellow-painted curb at the gate (photo)
   { // dashed centre lines (yellow, as on Brazilian two-way roads)
     const s = b64f(SC.layers.mark), pos = [], W = 0.12;
     for (let k = 0; k < s.length; k += 4) {
@@ -162,6 +166,33 @@ async function main() {
   const wm = new THREE.Mesh(wg, new THREE.MeshStandardMaterial({ map: facade, vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }));
   const rm = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }));
   for (const [g, mt] of [[wg, wm.material], [rg, rm.material]]) L.pred.add(splitGeo(g, 250, mt, { cast: true, receive: true }));
+
+  // ---------- v10.3: front entrance (reusable glTF modules in assets/entrada, placed by data/entrada_v10.json) ----------
+  const entrance = await (async () => {
+    const ldr = new GLTFLoader(), mods = {}, byMat = new Map(), G = ENT.portao, U = ENT.u_dir, Vd = ENT.v_dir;
+    for (const it of ENT.itens) if (!mods[it.asset]) mods[it.asset] = await ldr.loadAsync('assets/entrada/' + it.asset + '.glb');
+    const basis = new THREE.Matrix4().makeBasis(new THREE.Vector3(U[0], 0, -U[1]), new THREE.Vector3(0, 1, 0), new THREE.Vector3(Vd[0], 0, -Vd[1]));
+    const BOX = { portal: [[2.5, 3.0, -0.25, 0.25, 3.5], [-3.0, -2.5, -0.25, 0.25, 3.5], [-5.6, -3.0, 0, 2.8, 2.85]], muro_talude: [[0, 4, 0, 1.5, 2.6]], muro: [[0, 4, 0, 0.25, 2.0]], cerca_painel: [[0, 2.5, -0.08, 0.08, 2.3]] };
+    for (const it of ENT.itens) {
+      const len = it.asset === 'cerca_painel' ? 2.5 : it.asset === 'portal' ? 0 : 4, um = it.u + len / 2;
+      const ox = G[0] + U[0] * it.u, oy = G[1] + U[1] * it.u, z0 = zAt(G[0] + U[0] * um, G[1] + U[1] * um) + (it.asset === 'portal' ? 0.03 : 0);
+      const M = basis.clone().setPosition(ox, z0, -oy);
+      mods[it.asset].scene.updateMatrixWorld(true);
+      mods[it.asset].scene.traverse((o) => { if (!o.isMesh) return; const k = o.material.name; if (!byMat.has(k)) byMat.set(k, { mat: o.material, geos: [] });
+        byMat.get(k).geos.push(o.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(M, o.matrixWorld))); });
+      for (const [a, b, c, d, h] of BOX[it.asset] || []) {   // collision boxes for walk mode
+        const ring = [[a, c], [b, c], [b, d], [a, d]].map(([u, v]) => [ox + U[0] * (u - 0) + Vd[0] * v, oy + U[1] * (u - 0) + Vd[1] * v]);
+        bodies.push({ ring, zt: z0 + h });
+      }
+    }
+    const grp = new THREE.Group(); grp.name = 'entrada'; let tris = 0;
+    for (const { mat, geos } of byMat.values()) {
+      for (const t of ['map', 'normalMap']) if (mat[t]) { mat[t].anisotropy = 8; }
+      const g = mergeGeometries(geos, false); tris += (g.index ? g.index.count : g.attributes.position.count) / 3;
+      const m = new THREE.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true; grp.add(m);
+    }
+    L.pred.add(grp); return { group: grp, tris, calls: grp.children.length };
+  })();
 
   // ---------- instanced models (cars, trees) ----------
   const gltf = new GLTFLoader();
@@ -239,7 +270,9 @@ async function main() {
   const zc = zAt(0, 0);
   const P = (x, y, h) => [x, zAt(x, y) + h, -y];
   const V = { aerea: [P(380, -420, 560), P(0, 0, 0)], obliqua: [P(-260, -260, 150), P(20, 0, 0)],
-    rua: [P(-53, -118, 3.2), P(-50, 10, 3)], avenida: [P(69, -40, 4.5), P(65, 100, 2)], perto: [P(42, 104, 5), P(5, 109, 0.5)] };
+    rua: [P(-53, -118, 3.2), P(-50, 10, 3)], avenida: [P(69, -40, 4.5), P(65, 100, 2)], perto: [P(42, 104, 5), P(5, 109, 0.5)],
+    // v10.3: from about where the Street View photo "1309 R. Sebastião Lacerda" was taken (street, west half), facing the gate
+    entrada: [P(ENT.portao[0] - 8.5, ENT.portao[1] - 3.5, 2.5), P(ENT.portao[0], ENT.portao[1] + 0.5, 2.4)] };
   function setView(k, eye, tgt) { const [e, t] = eye ? [eye, tgt] : V[k]; camera.position.set(...e); controls.target.set(...t); controls.update(); }
   setView('obliqua');
   document.querySelectorAll('[data-v]').forEach((b) => b.onclick = () => setView(b.dataset.v));
@@ -264,7 +297,7 @@ async function main() {
 
   // ---------- v10.1: walk mode ----------
   const walk = await createWalk({ scene, camera, controls, renderer, zAt, bodies, carRects, ownMeshes: own.children, pickMeshes: L.pred.children,
-    layers: [[1, b64f(SC.layers.road)], [1, SC.layers.parking ? b64f(SC.layers.parking) : new Float32Array(0)], [3, b64f(SC.layers.path)], [2, b64f(SC.layers.sidewalk)]],
+    layers: [[1, b64f(SC.layers.road)], [1, SC.layers.parking ? b64f(SC.layers.parking) : new Float32Array(0)], [1, SC.layers.cobble ? b64f(SC.layers.cobble) : new Float32Array(0)], [3, b64f(SC.layers.path)], [2, b64f(SC.layers.sidewalk)]],
     onMode: (on) => { $('bWalk').classList.toggle('on', on); $('bFly').classList.toggle('on', !on); $('walkHint').style.display = on ? 'block' : 'none'; } });
   $('bWalk').onclick = () => walk.toggle(true); $('bFly').onclick = () => walk.toggle(false);
   document.querySelectorAll('[data-v]').forEach((b) => { const f = b.onclick; b.onclick = () => { walk.toggle(false); f(); }; });
@@ -298,5 +331,5 @@ async function main() {
   }
   setQuality((() => { try { const q = localStorage.getItem('te.quality'); return QUALITY[q] ? q : 'media'; } catch (e) { return 'media'; } })(), false);
   $('loading').remove(); loop();
-  window.__TE = { walk, bodies, THREE, setQuality, refreshLod, get quality() { return quality; }, carLod, treeLod, renderer, scene, camera, controls, setView, setBase, zAt, L, get frames() { return frames; }, get tiles() { return tiles; }, ready: true };
+  window.__TE = { entrance, walk, bodies, THREE, setQuality, refreshLod, get quality() { return quality; }, carLod, treeLod, renderer, scene, camera, controls, setView, setBase, zAt, L, get frames() { return frames; }, get tiles() { return tiles; }, ready: true };
 }

@@ -1,4 +1,4 @@
-# Teresópolis Explorer v10: créditos e licenças
+# Teresópolis Explorer v10.3: créditos e licenças
 
 ## Dados
 - **Contornos de prédios**: Overture Maps Foundation, release 2026-11-18 (tema buildings), **ODbL 1.0** (inclui dados © OpenStreetMap contributors e outras fontes listadas pela Overture).
@@ -18,6 +18,12 @@
 | ambientCG **Asphalt025C** (1K) | assets/tex/asphalt_* | https://ambientcg.com/a/Asphalt025C | **CC0 1.0** |
 | ambientCG **Concrete034** (1K) | assets/tex/concrete_* | https://ambientcg.com/a/Concrete034 | **CC0 1.0** |
 | ambientCG **PavingStones130** (1K) | assets/tex/paving_* | https://ambientcg.com/a/PavingStones130 | **CC0 1.0** |
+| ambientCG **PavingStones119** (1K), paralelepípedo da R. Sebastião Lacerda e da entrada | assets/tex/cobble_* | https://ambientcg.com/a/PavingStones119 | **CC0 1.0** |
+| ambientCG **Plaster001** (1K), reboco do muro e da guarita da entrada | assets/tex/plaster_* | https://ambientcg.com/a/Plaster001 | **CC0 1.0** |
+| ambientCG **Grass004** (1K), talude verde atrás do muro da entrada | assets/tex/grass_* | https://ambientcg.com/a/Grass004 | **CC0 1.0** |
+| ambientCG **PaintedMetal004** (1K, só normal), portão e grades metálicas | assets/tex/metal_normal.jpg | https://ambientcg.com/a/PaintedMetal004 | **CC0 1.0** |
+| Modelos próprios da entrada (portal/guarita, muro com talude, muro, painel de cerca), feitos por código em pipeline/entrance.py | assets/entrada/*.glb | geometria própria | próprio (mesmo repositório) |
+| Tela soldada azul da cerca, textura procedural própria | assets/entrada/tela.png | gerada em pipeline/entrance.py | próprio |
 | Draco decoder (three.js r187) | assets/draco/* | three.js / Google Draco | MIT / Apache-2.0 |
 
 Software: three.js r187 (MIT), 3d-tiles-renderer 0.5.4 (Apache-2.0).

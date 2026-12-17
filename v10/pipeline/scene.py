@@ -1,4 +1,4 @@
-# v10 scene data: roads, sidewalks (+curbs), paths, parking, pools, lane marks, procedural car slots, trees.
+# v10.3 scene data: roads, sidewalks (+curbs), paths, parking, pools, lane marks, procedural car slots, trees.
 # Run with /workspace/unifeso-explorer/venv/bin/python. Inputs: raw/osm_map.osm (OSM API 0.6 /map, ODbL), data/buildings_v10.json,
 # v9 terrain grid convention, Sentinel-2 NDVI (v9 fontes), v9 vegetacao.json OSM outlines.
 import json, math, random, struct, base64, xml.etree.ElementTree as ET, numpy as np, shapely, rasterio
@@ -107,10 +107,30 @@ def road_curbs(geom):
     s=curb_lines(geom).reshape(-1,4); mid=np.column_stack([(s[:,0]+s[:,2])/2,(s[:,1]+s[:,3])/2])
     shapely.prepare(road_poly)
     d=shapely.distance(road_poly,shapely.points(mid)); return s[d<0.6].reshape(-1)
+# ---------- v10.3: cobblestone (paralelepipedo) and the front entrance ----------
+# Cobblestone only where Street View (jul/2024, real_1..real_4) shows it: R. Sebastiao Lacerda from Praca Nilo Pecanha
+# (y -174) to R. Maranhao (y +106), plus the entrance apron. Other streets stay asphalt (no source for their surface).
+ENT=json.load(open(W+'data/entrada_v10.json')); GT=np.array(ENT['portao']); UD=np.array(ENT['u_dir']); VD=np.array(ENT['v_dir'])
+def uv_of(x,y): q=np.array([x,y])-GT; return float(q@UD),float(q@VD)
+def from_uv(u,v): return tuple(GT+UD*u+VD*v)
+slw=next(r for r in roads if r['id']=='165212520'); sl_ax=slw['ln']
+ys=[(s_,sl_ax.interpolate(s_).y) for s_ in np.arange(0,sl_ax.length,0.5)]
+sa=min(ys,key=lambda t:abs(t[1]+174))[0]; sb=sl_ax.length
+cob_ax=shapely.ops.substring(sl_ax,sa,sb)
+svc=next(r for r in roads if r['id']=='822525951')
+apron=shapely.ops.substring(svc['ln'],0,14).buffer(svc['w']/2+0.6,cap_style='flat')
+GWH=ENT['calcada_portao']['u']
+rebaixo=Polygon([from_uv(GWH[0],-2.05),from_uv(GWH[1],-2.05),from_uv(GWH[1],0.0),from_uv(GWH[0],0.0)])
+cobble=unary_union([road_poly.intersection(cob_ax.buffer(slw['w']/2+0.05,cap_style='flat')),road_poly.intersection(apron),sidewalk.intersection(rebaixo)]).buffer(0)
+road_asph=road_poly.difference(cobble).buffer(0); sidewalk_l=sidewalk.difference(rebaixo).buffer(0)
 layers={}
-for name,g in [('road',road_poly),('sidewalk',sidewalk),('path',path_poly),('parking',parking),('pool',pools)]:
+for name,g in [('road',road_asph),('cobble',cobble),('sidewalk',sidewalk_l),('path',path_poly),('parking',parking),('pool',pools)]:
     layers[name]=drape_tris(g); print(name,'tris',len(layers[name])//6)
-layers['curb']=road_curbs(sidewalk); print('curb segs',len(layers['curb'])//4)
+_c=road_curbs(sidewalk_l).reshape(-1,4)
+_uv=np.array([uv_of((a[0]+a[2])/2,(a[1]+a[3])/2) for a in _c])
+YU=ENT['meio_fio_amarelo']['u']; ym=(_uv[:,0]>=YU[0])&(_uv[:,0]<=YU[1])&(_uv[:,1]>-3.5)&(_uv[:,1]<0.5)
+layers['curb']=_c[~ym].reshape(-1); layers['curb_amarelo']=_c[ym].reshape(-1)
+print('curb segs',len(_c),'yellow',int(ym.sum()),'cobble m2',round(cobble.area))
 # ---------- lane marks: dashed centre line on two-way roads >= 7 m, skipped near junctions ----------
 marks=[]
 for r in roads:
@@ -167,6 +187,9 @@ for g in getattr(parking,'geoms',[parking]):
             p=c[0]+u*a+v*b
             if inner.contains(Point(p)) and random.random()<0.6: cars.append([p[0],p[1],ang+math.pi/2+(math.pi if random.random()<.5 else 0),random.randrange(NMOD),2])
 cars=[c for c in cars if math.hypot(c[0],c[1])<RAD-5]
+def _ent_block(x,y,umin=-6,umax=6,vmin=-5.2,vmax=20):
+    u,v=uv_of(x,y); return umin<u<umax and vmin<v<vmax
+cars=[c for c in cars if not _ent_block(c[0],c[1])]   # keep the gate and its apron clear
 print('cars',len(cars),'parked',sum(c[4]==0 for c in cars),'driving',sum(c[4]==1 for c in cars),'lot',sum(c[4]==2 for c in cars))
 # ---------- trees ----------
 SID='S2C_T23KQR_20260820T130311_L2A'; TR=from_origin(E0-800,N0+800,5,5); NPX=320
@@ -188,7 +211,7 @@ wood=unary_union([ringsgeom(c['aneis']) for c in VG['contornos_osm'] if c['class
 openg=unary_union([ringsgeom(c['aneis']) for c in VG['contornos_osm'] if c['classe']=='aberta'])
 excl=unary_union([road_poly.buffer(1.0),sidewalk,path_poly,parking,pools.buffer(1),bU.buffer(1.5)]); shapely.prepare(excl); shapely.prepare(wood)
 RT=900.0  # trees go a bit beyond the 640 m detail radius to dress the horizon
-trees=[]  # x,y,height,model,src(0 osm node,1 osm wood,2 ndvi)
+trees=[]  # x,y,height,model,src(0 osm node,1 osm wood,2 ndvi,3 entrance photo)
 for nid,t in ntags.items():
     if t.get('natural')=='tree' and nid in nodes: x,y=nodes[nid]; trees.append([x,y,random.uniform(7,11),random.randrange(6),0])
 step=3.0
@@ -208,6 +231,9 @@ for k in range(len(G)):
     if far[k]: p*=0.45
     if random.random()<p:
         trees.append([G[k,0],G[k,1],random.uniform(7,13) if v>=0.7 else random.uniform(4.5,8),random.randrange(6),1 if inw[k] else 2])
+# entrance: no generated trees on the walls/fence/booth or in the driveway; one tree seen in the photo behind the booth
+trees=[t for t in trees if not _ent_block(t[0],t[1],-38,17,-0.8,4.0) and not _ent_block(t[0],t[1],-3.5,3.5,-0.8,16)]
+_at=ENT['arvore']; _ax,_ay=from_uv(_at['u'],_at['v']); trees.append([_ax,_ay,_at['h'],0,3])
 # bushes: medium NDVI, near (not inside) buildings/roads
 bushes=[]
 for k in range(0,len(G),2):
@@ -222,6 +248,8 @@ out=dict(
   larguras={r['id']:[r['h'],r['w'],r['src'],r['t'].get('name')] for r in roads},
   layers={k:b64(v) for k,v in layers.items()},
   cars=b64(np.array(cars,np.float32).reshape(-1)), trees=b64(np.array(trees,np.float32).reshape(-1)), bushes=b64(np.array(bushes,np.float32).reshape(-1)),
+  paralelepipedo=dict(ruas=['Rua Sebastião Lacerda (y -174 a +106) + entrada'],fonte='Google Street View jul/2024 (real_1..real_4): ruas sem essa fonte continuam em asfalto'),
+  perfis=json.load(open(W+'data/perfis_v10.json'))['perfis'],
   stats=dict(roads=len(roads),paths=len(paths),cars=len(cars),trees=len(trees),bushes=len(bushes),area_m2=dict(road=round(road_poly.area),sidewalk=round(sidewalk.area),path=round(path_poly.area),parking=round(parking.area),pools=round(pools.area)),tris={k:len(v)//6 for k,v in layers.items() if k not in('curb','mark')}))
 json.dump(out,open(W+'data/scene_v10.json','w'),separators=(',',':'),ensure_ascii=False)
 print(out['stats'])

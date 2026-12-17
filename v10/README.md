@@ -1,4 +1,4 @@
-# Teresópolis Explorer v10.2 (protótipo)
+# Teresópolis Explorer v10.3 (protótipo)
 
 Cena 3D num raio de ~640 m em volta do Campus Alto (centro -22.4340, -42.9793), em three.js r187.
 Abra servindo a pasta por HTTP (ex.: `python3 -m http.server` e abrir /v10/); por file:// o fetch dos dados não funciona.
@@ -24,6 +24,12 @@ Abra servindo a pasta por HTTP (ex.: `python3 -m http.server` e abrir /v10/); po
 - Câmera em terceira pessoa encurta quando uma parede fica entre ela e o personagem; colada na parede, esconde o corpo.
 - Sliders de **Sensibilidade** (voar: girar/mover/zoom da câmera orbital; andar: girar com o mouse), de 0,2× a 3×, salvos no localStorage.
 
+## v10.3: rampa da R. Sebastião Lacerda e entrada do campus
+- **Rampa íngreme**: o GLO-30 é um modelo de superfície (radar); na R. Sebastião Lacerda os blocos do campus (12,8–17 m) e as árvores o levantam vários metros. Só uma curva de nível de 10 m (910 m) cruza a rua, então o refino da v9 não tirava um degrau de ~9 m entre a quadra da escola e o campus (y -95 a -55). `pipeline/terrain.py` ajusta um perfil longitudinal da rua às curvas IBGE BC25 de 10 m (com o cruzamento da 910 m fixado), suaviza (mínimos quadrados com penalidade de curvatura, estações de 5 m), emenda ao terreno antigo nas pontas e nivela 7 m para cada lado do eixo com transição de 15 m. O mesmo vale para a via interna do campus (way/822525951). Perfis e estatísticas em `data/perfis_v10.json`.
+- Frente do campus (145 m): antes média 5,3 %, máx. em 5 m 34,1 %; depois média 4,6 %, máx. 6,4 %. Trecho da rampa (50 m): antes média 20,0 %, máx. 34,1 %; depois média 5,7 %, máx. 6,1 %.
+- **Paralelepípedo**: só onde o Street View (jul/2024) mostra, na R. Sebastião Lacerda (y -174 a +106) e na entrada; o resto continua em asfalto.
+- **Entrada frontal**: o OSM não tem nó de portão. Posição = cruzamento da via interna do campus (way/822525951) com a borda de trás da calçada modelada; é a única via que sai do polígono do campus nessa rua entre a quadra cercada da escola e o bloco de 4 andares, como na foto do Street View ("1309 R. Sebastião Lacerda", jul/2024). Módulos glTF próprios (`pipeline/entrance.py`, `assets/entrada/`): portal com guarita e placa (sem logo/texto), muro com talude, muro e painéis de cerca azul; posicionados por `data/entrada_v10.json`. Medidas estimadas pela foto, não levantadas em campo. Caixas de colisão para o modo Andar; o vão do portão fica livre. Nova vista **Entrada**.
+
 ## Regra das alturas
 - Fonte: Google Open Buildings 2.5D Temporal 2023 (percentil 75 dentro da pegada, presença > 0,5), disponível para 1.410 dos 1.640 prédios da Overture no raio.
 - O OBT superestima prédios baixos (casas térreas saíram com 6,5–9,1 m), então: **h_OBT <= 9,5 m -> 1 andar; acima -> round(h_OBT / 3) - 1 andares; altura = andares x 3,0 m + 0,6 m**.
@@ -32,6 +38,6 @@ Abra servindo a pasta por HTTP (ex.: `python3 -m http.server` e abrir /v10/); po
 - Base do prédio = menor cota do terreno na pegada - 0,6 m; topo = cota média + altura.
 
 ## Reprodução
-pipeline/ tem as fontes do app (main.js, walk.js, lod.js, tiles3d.js, template.html, build.mjs). pipeline/buildings.py (venv com pyarrow) -> data/buildings_v10.json; pipeline/scene.py (venv com scipy/rasterio) -> data/scene_v10.json; `node build.mjs <saída> [VAR_DO_TOKEN]` -> index.html + data/ + assets/. Ruas do OSM baixadas pela API 0.6 /map em 13/12/2026.
+pipeline/ tem as fontes do app (main.js, walk.js, lod.js, tiles3d.js, template.html, build.mjs). pipeline/buildings.py (venv com pyarrow) -> data/buildings_v10.json; pipeline/terrain.py -> data/terrain_v10.json + data/perfis_v10.json; pipeline/entrance.py -> assets/entrada/*.glb + data/entrada_v10.json; pipeline/scene.py (venv com scipy/rasterio) -> data/scene_v10.json; `node build.mjs <saída> [VAR_DO_TOKEN]` -> index.html + data/ + assets/. Ruas do OSM baixadas pela API 0.6 /map em 13/12/2026.
 
 Créditos e licenças: ver CREDITS.md.
