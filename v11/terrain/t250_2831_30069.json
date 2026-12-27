@@ -1,0 +1,13 @@
+{
+  "id": "t250_2831_30069",
+  "nx": 50,
+  "ny": 50,
+  "dx": 5.0,
+  "xmin": -220.0,
+  "ymax": -240.0,
+  "encoding": "int16_le decimetres, z_m = 800 + v/10",
+  "elevation_range_m": {
+    "min": 888.7,
+    "max": 909.1
+  }
+}

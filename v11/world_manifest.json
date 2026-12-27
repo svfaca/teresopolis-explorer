@@ -1,0 +1,1562 @@
+{
+  "format": "teresopolis-explorer-world",
+  "version": "11.0-phase1-local",
+  "title": "Teresópolis Explorer v11 (protótipo local)",
+  "crs": {
+    "epsg": 31983,
+    "name": "SIRGAS 2000 / UTM zone 23S",
+    "units": "m"
+  },
+  "scene_axes": {
+    "x": "east",
+    "y": "up (altitude - zRef)",
+    "z": "-north",
+    "note": "convenção da v10; cada motor aplica a sua na importação"
+  },
+  "v10_local_origin_utm23s": {
+    "E": 707973,
+    "N": 7517736
+  },
+  "grid": {
+    "urban": {
+      "tile_size_m": 250,
+      "id_pattern": "t250_{i}_{j}",
+      "i": "floor(E/250)",
+      "j": "floor(N/250)",
+      "extent": "[i*250,(i+1)*250) x [j*250,(j+1)*250)"
+    },
+    "lod1": {
+      "tile_size_m": 500,
+      "id_pattern": "t500_{i}_{j}",
+      "groups": "2x2 tiles de 250 m"
+    },
+    "tier0": {
+      "tile_size_m": 1000,
+      "id_pattern": "m1000_{i}_{j}",
+      "groups": "4x4 tiles de 250 m"
+    },
+    "tile_size_m": 250
+  },
+  "paths": {
+    "tiles": "tiles/{id}.json",
+    "tile_pattern": "tiles/{id}.json",
+    "terrain": "terrain/terrain_v10.json",
+    "terrain_h16": "terrain/{id}.h16",
+    "terrain_meta": "terrain/{id}.json",
+    "hero_campus_alto": "hero/campus_alto.glb"
+  },
+  "streaming": {
+    "lod0_radius_m": {
+      "walk": 380,
+      "fly": 420
+    },
+    "load_radius_m": 420,
+    "unload_radius_m": 620,
+    "lru_max_tiles": 14,
+    "max_concurrent_downloads": 6,
+    "distance": "horizontal metres on the ground plane, measured from the camera look-at focus (controls.target), not from camera altitude",
+    "note": "Radii are intentionally smaller than the city-scale spec so the 32-tile local area actually streams and evicts tiles."
+  },
+  "heroes": [
+    {
+      "priority": 1,
+      "id": "campus_alto",
+      "label": "Campus Alto",
+      "tier": 2,
+      "ring": 1,
+      "tile": "t250_2831_30070",
+      "anchor_utm23s": {
+        "E": 707991.9,
+        "N": 7517720.2
+      },
+      "wgs84": {
+        "lat": -22.434123,
+        "lon": -42.979071
+      },
+      "source": "OSM way/208794812 (centroide)",
+      "approximate": false,
+      "asset": "hero/campus_alto.glb",
+      "meta": "hero/campus_alto.json",
+      "status": "existing_v10",
+      "preload_radius_m": 600,
+      "replaces_procedural_within_m": null,
+      "v10_source_asset": "v10/assets/campus/campus_complete_local.glb",
+      "file": "hero/campus_alto.glb",
+      "bytes": 861112,
+      "source_bytes": 8620772
+    },
+    {
+      "priority": 2,
+      "id": "campus_quinta_do_paraiso",
+      "label": "Campus Quinta do Paraíso",
+      "tier": 2,
+      "ring": 3,
+      "tile": "t250_2840_30088",
+      "anchor_utm23s": {
+        "E": 710135.1,
+        "N": 7522207.2
+      },
+      "wgs84": {
+        "lat": -22.393351,
+        "lon": -42.958849
+      },
+      "source": "OSM way/547640421 (centroide)",
+      "approximate": false,
+      "asset": "hero/campus_quinta_do_paraiso.glb",
+      "meta": "hero/campus_quinta_do_paraiso.json",
+      "status": "planned",
+      "preload_radius_m": 600,
+      "replaces_procedural_within_m": null
+    },
+    {
+      "priority": 3,
+      "id": "mirante_do_soberbo",
+      "label": "Mirante do Soberbo",
+      "tier": 2,
+      "ring": 1,
+      "tile": "t250_2828_30058",
+      "anchor_utm23s": {
+        "E": 707133.6,
+        "N": 7514571.4
+      },
+      "wgs84": {
+        "lat": -22.462656,
+        "lon": -42.986996
+      },
+      "source": "OSM node/1751974239",
+      "approximate": false,
+      "asset": "hero/mirante_do_soberbo.glb",
+      "meta": "hero/mirante_do_soberbo.json",
+      "status": "planned",
+      "preload_radius_m": 600,
+      "replaces_procedural_within_m": null
+    },
+    {
+      "priority": 4,
+      "id": "feirinha_do_alto",
+      "label": "Feirinha do Alto",
+      "tier": 2,
+      "ring": 1,
+      "tile": "t250_2831_30067",
+      "anchor_utm23s": {
+        "E": 707894.0,
+        "N": 7516777.8
+      },
+      "wgs84": {
+        "lat": -22.442643,
+        "lon": -42.979899
+      },
+      "source": "OSM node/2334718904",
+      "approximate": false,
+      "asset": "hero/feirinha_do_alto.glb",
+      "meta": "hero/feirinha_do_alto.json",
+      "status": "planned",
+      "preload_radius_m": 600,
+      "replaces_procedural_within_m": null
+    },
+    {
+      "priority": 5,
+      "id": "calcada_da_fama",
+      "label": "Calçada da Fama",
+      "tier": 2,
+      "ring": 2,
+      "tile": "t250_2837_30080",
+      "anchor_utm23s": {
+        "E": 709274.7,
+        "N": 7520221.4
+      },
+      "wgs84": {
+        "lat": -22.411385,
+        "lon": -42.966942
+      },
+      "source": "OSM node/10929372711",
+      "approximate": false,
+      "asset": "hero/calcada_da_fama.glb",
+      "meta": "hero/calcada_da_fama.json",
+      "status": "planned",
+      "preload_radius_m": 600,
+      "replaces_procedural_within_m": null
+    },
+    {
+      "priority": 6,
+      "id": "praca_olimpica",
+      "label": "Praça Olímpica (Praça Olímpica Luís de Camões, Várzea)",
+      "tier": 2,
+      "ring": 2,
+      "tile": "t250_2837_30081",
+      "anchor_utm23s": {
+        "E": 709258.1,
+        "N": 7520330.1
+      },
+      "wgs84": {
+        "lat": -22.410405,
+        "lon": -42.967117
+      },
+      "source": "OSM way/163969516 (centroide)",
+      "approximate": false,
+      "asset": "hero/praca_olimpica.glb",
+      "meta": "hero/praca_olimpica.json",
+      "status": "planned",
+      "preload_radius_m": 600,
+      "replaces_procedural_within_m": null
+    },
+    {
+      "priority": 7,
+      "id": "praca_santa_teresa",
+      "label": "Praça Santa Teresa (Matriz de Santa Teresa / Praça Baltasar da Silveira)",
+      "tier": 2,
+      "ring": 2,
+      "tile": "t250_2837_30080",
+      "anchor_utm23s": {
+        "E": 709421.4,
+        "N": 7520081.2
+      },
+      "wgs84": {
+        "lat": -22.412633,
+        "lon": -42.965499
+      },
+      "source": "OSM way/163976817 (centroide)",
+      "approximate": false,
+      "asset": "hero/praca_santa_teresa.glb",
+      "meta": "hero/praca_santa_teresa.json",
+      "status": "planned",
+      "preload_radius_m": 600,
+      "replaces_procedural_within_m": null
+    },
+    {
+      "priority": 9,
+      "id": "praca-expedicionarios-tg",
+      "label": "Praça dos Expedicionários (Praça de São Pedro / Tiro de Guerra)",
+      "tier": 2,
+      "ring": 3,
+      "tile": "t250_2837_30074",
+      "anchor_utm23s": {
+        "E": 709339.5,
+        "N": 7518699.1
+      },
+      "wgs84": {
+        "lat": -22.425121,
+        "lon": -42.966112
+      },
+      "source": "OSM way/554259384 Praça dos Expedicionários (centroide), usado como referência",
+      "approximate": true,
+      "asset": "hero/tiro_de_guerra.glb",
+      "meta": "hero/tiro_de_guerra.json",
+      "status": "planned",
+      "preload_radius_m": 600,
+      "replaces_procedural_within_m": null,
+      "note": "TG não mapeado no OSM. Endereço publicado: Praça Expedicionários, São Pedro (CEP 25956-100); Wikipédia: praça \"conhecida como Praça do Tiro de Guerra\". Ponto aproximado na praça, não no prédio do TG.",
+      "name": "Praça dos Expedicionários (Praça de São Pedro / Tiro de Guerra)"
+    }
+  ],
+  "hero_assets": {
+    "campus_alto": {
+      "file": "hero/campus_alto.glb",
+      "present": true,
+      "bytes": 861112,
+      "source_bytes": 8620772
+    }
+  },
+  "calcada_altura_m": 0.15,
+  "campus_skip_ids": [
+    "way/548866229",
+    "way/548866230",
+    "way/548866231",
+    "way/548866232",
+    "way/548866233",
+    "way/548866234",
+    "39323691-9d49-43c9-9392-b88297e89fa2",
+    "88ac0733-6e39-43c1-a697-cd8af579fc2d",
+    "af6fe8d6-d2f0-422e-af86-07edec85a342",
+    "daa4229c-0f02-4276-9f15-73c8e1e1e427",
+    "4092bcb6-05bd-4ed8-b0c8-f1292016fa1d"
+  ],
+  "snapped_outside_counts": {
+    "triangles": 0,
+    "segments": 0,
+    "buildings": 0,
+    "cars": 0,
+    "trees": 5452,
+    "bushes": 0
+  },
+  "sources": {
+    "entrada_v10": {
+      "bytes": 7773,
+      "keys": [
+        "_leia",
+        "arvore",
+        "calcada_portao",
+        "frente",
+        "itens",
+        "localizacao",
+        "medidas",
+        "meio_fio_amarelo",
+        "portao",
+        "u_dir",
+        "v_dir"
+      ]
+    }
+  },
+  "tiles": [
+    {
+      "id": "t250_2829_30069",
+      "i": 2829,
+      "j": 30069,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 707250,
+        "N_min": 7517250,
+        "E_max": 707500,
+        "N_max": 7517500
+      },
+      "bounds_local": {
+        "x_min": -723.0,
+        "y_min": -486.0,
+        "x_max": -473.0,
+        "y_max": -236.0
+      },
+      "neighbors": {
+        "w": null,
+        "e": "t250_2830_30069",
+        "s": null,
+        "n": "t250_2829_30070"
+      },
+      "file": "tiles/t250_2829_30069.json",
+      "bytes": 102202,
+      "counts": {
+        "buildings": 3,
+        "trees": 2705,
+        "bushes": 5,
+        "cars": 2
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2829_30069.h16",
+      "terrain_meta": "terrain/t250_2829_30069.json",
+      "elevation_range_m": {
+        "min": 897.5,
+        "max": 993.1
+      }
+    },
+    {
+      "id": "t250_2829_30070",
+      "i": 2829,
+      "j": 30070,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 707250,
+        "N_min": 7517500,
+        "E_max": 707500,
+        "N_max": 7517750
+      },
+      "bounds_local": {
+        "x_min": -723.0,
+        "y_min": -236.0,
+        "x_max": -473.0,
+        "y_max": 14.0
+      },
+      "neighbors": {
+        "w": null,
+        "e": "t250_2830_30070",
+        "s": "t250_2829_30069",
+        "n": "t250_2829_30071"
+      },
+      "file": "tiles/t250_2829_30070.json",
+      "bytes": 126005,
+      "counts": {
+        "buildings": 11,
+        "trees": 3388,
+        "bushes": 2,
+        "cars": 8
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2829_30070.h16",
+      "terrain_meta": "terrain/t250_2829_30070.json",
+      "elevation_range_m": {
+        "min": 922.5,
+        "max": 1037.8
+      }
+    },
+    {
+      "id": "t250_2829_30071",
+      "i": 2829,
+      "j": 30071,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 707250,
+        "N_min": 7517750,
+        "E_max": 707500,
+        "N_max": 7518000
+      },
+      "bounds_local": {
+        "x_min": -723.0,
+        "y_min": 14.0,
+        "x_max": -473.0,
+        "y_max": 264.0
+      },
+      "neighbors": {
+        "w": null,
+        "e": "t250_2830_30071",
+        "s": "t250_2829_30070",
+        "n": "t250_2829_30072"
+      },
+      "file": "tiles/t250_2829_30071.json",
+      "bytes": 140172,
+      "counts": {
+        "buildings": 17,
+        "trees": 2501,
+        "bushes": 10,
+        "cars": 23
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2829_30071.h16",
+      "terrain_meta": "terrain/t250_2829_30071.json",
+      "elevation_range_m": {
+        "min": 938.8,
+        "max": 1052.7
+      }
+    },
+    {
+      "id": "t250_2829_30072",
+      "i": 2829,
+      "j": 30072,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 707250,
+        "N_min": 7518000,
+        "E_max": 707500,
+        "N_max": 7518250
+      },
+      "bounds_local": {
+        "x_min": -723.0,
+        "y_min": 264.0,
+        "x_max": -473.0,
+        "y_max": 514.0
+      },
+      "neighbors": {
+        "w": null,
+        "e": "t250_2830_30072",
+        "s": "t250_2829_30071",
+        "n": null
+      },
+      "file": "tiles/t250_2829_30072.json",
+      "bytes": 92389,
+      "counts": {
+        "buildings": 0,
+        "trees": 2946,
+        "bushes": 0,
+        "cars": 0
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2829_30072.h16",
+      "terrain_meta": "terrain/t250_2829_30072.json",
+      "elevation_range_m": {
+        "min": 921.0,
+        "max": 1066.4
+      }
+    },
+    {
+      "id": "t250_2830_30068",
+      "i": 2830,
+      "j": 30068,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 707500,
+        "N_min": 7517000,
+        "E_max": 707750,
+        "N_max": 7517250
+      },
+      "bounds_local": {
+        "x_min": -473.0,
+        "y_min": -736.0,
+        "x_max": -223.0,
+        "y_max": -486.0
+      },
+      "neighbors": {
+        "w": null,
+        "e": "t250_2831_30068",
+        "s": null,
+        "n": "t250_2830_30069"
+      },
+      "file": "tiles/t250_2830_30068.json",
+      "bytes": 47888,
+      "counts": {
+        "buildings": 14,
+        "trees": 620,
+        "bushes": 6,
+        "cars": 2
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2830_30068.h16",
+      "terrain_meta": "terrain/t250_2830_30068.json",
+      "elevation_range_m": {
+        "min": 895.5,
+        "max": 918.7
+      }
+    },
+    {
+      "id": "t250_2830_30069",
+      "i": 2830,
+      "j": 30069,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 707500,
+        "N_min": 7517250,
+        "E_max": 707750,
+        "N_max": 7517500
+      },
+      "bounds_local": {
+        "x_min": -473.0,
+        "y_min": -486.0,
+        "x_max": -223.0,
+        "y_max": -236.0
+      },
+      "neighbors": {
+        "w": "t250_2829_30069",
+        "e": "t250_2831_30069",
+        "s": "t250_2830_30068",
+        "n": "t250_2830_30070"
+      },
+      "file": "tiles/t250_2830_30069.json",
+      "bytes": 186489,
+      "counts": {
+        "buildings": 90,
+        "trees": 707,
+        "bushes": 38,
+        "cars": 81
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2830_30069.h16",
+      "terrain_meta": "terrain/t250_2830_30069.json",
+      "elevation_range_m": {
+        "min": 893.5,
+        "max": 923.4
+      }
+    },
+    {
+      "id": "t250_2830_30070",
+      "i": 2830,
+      "j": 30070,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 707500,
+        "N_min": 7517500,
+        "E_max": 707750,
+        "N_max": 7517750
+      },
+      "bounds_local": {
+        "x_min": -473.0,
+        "y_min": -236.0,
+        "x_max": -223.0,
+        "y_max": 14.0
+      },
+      "neighbors": {
+        "w": "t250_2829_30070",
+        "e": "t250_2831_30070",
+        "s": "t250_2830_30069",
+        "n": "t250_2830_30071"
+      },
+      "file": "tiles/t250_2830_30070.json",
+      "bytes": 188121,
+      "counts": {
+        "buildings": 82,
+        "trees": 957,
+        "bushes": 40,
+        "cars": 48
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2830_30070.h16",
+      "terrain_meta": "terrain/t250_2830_30070.json",
+      "elevation_range_m": {
+        "min": 904.4,
+        "max": 960.8
+      }
+    },
+    {
+      "id": "t250_2830_30071",
+      "i": 2830,
+      "j": 30071,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 707500,
+        "N_min": 7517750,
+        "E_max": 707750,
+        "N_max": 7518000
+      },
+      "bounds_local": {
+        "x_min": -473.0,
+        "y_min": 14.0,
+        "x_max": -223.0,
+        "y_max": 264.0
+      },
+      "neighbors": {
+        "w": "t250_2829_30071",
+        "e": "t250_2831_30071",
+        "s": "t250_2830_30070",
+        "n": "t250_2830_30072"
+      },
+      "file": "tiles/t250_2830_30071.json",
+      "bytes": 188373,
+      "counts": {
+        "buildings": 80,
+        "trees": 1466,
+        "bushes": 33,
+        "cars": 37
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2830_30071.h16",
+      "terrain_meta": "terrain/t250_2830_30071.json",
+      "elevation_range_m": {
+        "min": 906.0,
+        "max": 981.4
+      }
+    },
+    {
+      "id": "t250_2830_30072",
+      "i": 2830,
+      "j": 30072,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 707500,
+        "N_min": 7518000,
+        "E_max": 707750,
+        "N_max": 7518250
+      },
+      "bounds_local": {
+        "x_min": -473.0,
+        "y_min": 264.0,
+        "x_max": -223.0,
+        "y_max": 514.0
+      },
+      "neighbors": {
+        "w": "t250_2829_30072",
+        "e": "t250_2831_30072",
+        "s": "t250_2830_30071",
+        "n": "t250_2830_30073"
+      },
+      "file": "tiles/t250_2830_30072.json",
+      "bytes": 162479,
+      "counts": {
+        "buildings": 103,
+        "trees": 328,
+        "bushes": 41,
+        "cars": 55
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2830_30072.h16",
+      "terrain_meta": "terrain/t250_2830_30072.json",
+      "elevation_range_m": {
+        "min": 894.2,
+        "max": 948.5
+      }
+    },
+    {
+      "id": "t250_2830_30073",
+      "i": 2830,
+      "j": 30073,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 707500,
+        "N_min": 7518250,
+        "E_max": 707750,
+        "N_max": 7518500
+      },
+      "bounds_local": {
+        "x_min": -473.0,
+        "y_min": 514.0,
+        "x_max": -223.0,
+        "y_max": 764.0
+      },
+      "neighbors": {
+        "w": null,
+        "e": "t250_2831_30073",
+        "s": "t250_2830_30072",
+        "n": null
+      },
+      "file": "tiles/t250_2830_30073.json",
+      "bytes": 36728,
+      "counts": {
+        "buildings": 3,
+        "trees": 708,
+        "bushes": 3,
+        "cars": 4
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2830_30073.h16",
+      "terrain_meta": "terrain/t250_2830_30073.json",
+      "elevation_range_m": {
+        "min": 896.0,
+        "max": 956.4
+      }
+    },
+    {
+      "id": "t250_2831_30068",
+      "i": 2831,
+      "j": 30068,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 707750,
+        "N_min": 7517000,
+        "E_max": 708000,
+        "N_max": 7517250
+      },
+      "bounds_local": {
+        "x_min": -223.0,
+        "y_min": -736.0,
+        "x_max": 27.0,
+        "y_max": -486.0
+      },
+      "neighbors": {
+        "w": "t250_2830_30068",
+        "e": "t250_2832_30068",
+        "s": null,
+        "n": "t250_2831_30069"
+      },
+      "file": "tiles/t250_2831_30068.json",
+      "bytes": 85334,
+      "counts": {
+        "buildings": 32,
+        "trees": 209,
+        "bushes": 14,
+        "cars": 34
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2831_30068.h16",
+      "terrain_meta": "terrain/t250_2831_30068.json",
+      "elevation_range_m": {
+        "min": 887.6,
+        "max": 901.2
+      }
+    },
+    {
+      "id": "t250_2831_30069",
+      "i": 2831,
+      "j": 30069,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 707750,
+        "N_min": 7517250,
+        "E_max": 708000,
+        "N_max": 7517500
+      },
+      "bounds_local": {
+        "x_min": -223.0,
+        "y_min": -486.0,
+        "x_max": 27.0,
+        "y_max": -236.0
+      },
+      "neighbors": {
+        "w": "t250_2830_30069",
+        "e": "t250_2832_30069",
+        "s": "t250_2831_30068",
+        "n": "t250_2831_30070"
+      },
+      "file": "tiles/t250_2831_30069.json",
+      "bytes": 199811,
+      "counts": {
+        "buildings": 50,
+        "trees": 362,
+        "bushes": 23,
+        "cars": 55
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2831_30069.h16",
+      "terrain_meta": "terrain/t250_2831_30069.json",
+      "elevation_range_m": {
+        "min": 888.7,
+        "max": 909.1
+      }
+    },
+    {
+      "id": "t250_2831_30070",
+      "i": 2831,
+      "j": 30070,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 707750,
+        "N_min": 7517500,
+        "E_max": 708000,
+        "N_max": 7517750
+      },
+      "bounds_local": {
+        "x_min": -223.0,
+        "y_min": -236.0,
+        "x_max": 27.0,
+        "y_max": 14.0
+      },
+      "neighbors": {
+        "w": "t250_2830_30070",
+        "e": "t250_2832_30070",
+        "s": "t250_2831_30069",
+        "n": "t250_2831_30071"
+      },
+      "file": "tiles/t250_2831_30070.json",
+      "bytes": 205415,
+      "counts": {
+        "buildings": 54,
+        "trees": 103,
+        "bushes": 40,
+        "cars": 63
+      },
+      "heroes": [
+        "campus_alto"
+      ],
+      "terrain_h16": "terrain/t250_2831_30070.h16",
+      "terrain_meta": "terrain/t250_2831_30070.json",
+      "elevation_range_m": {
+        "min": 897.5,
+        "max": 924.4
+      }
+    },
+    {
+      "id": "t250_2831_30071",
+      "i": 2831,
+      "j": 30071,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 707750,
+        "N_min": 7517750,
+        "E_max": 708000,
+        "N_max": 7518000
+      },
+      "bounds_local": {
+        "x_min": -223.0,
+        "y_min": 14.0,
+        "x_max": 27.0,
+        "y_max": 264.0
+      },
+      "neighbors": {
+        "w": "t250_2830_30071",
+        "e": "t250_2832_30071",
+        "s": "t250_2831_30070",
+        "n": "t250_2831_30072"
+      },
+      "file": "tiles/t250_2831_30071.json",
+      "bytes": 175720,
+      "counts": {
+        "buildings": 91,
+        "trees": 126,
+        "bushes": 44,
+        "cars": 53
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2831_30071.h16",
+      "terrain_meta": "terrain/t250_2831_30071.json",
+      "elevation_range_m": {
+        "min": 895.7,
+        "max": 930.6
+      }
+    },
+    {
+      "id": "t250_2831_30072",
+      "i": 2831,
+      "j": 30072,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 707750,
+        "N_min": 7518000,
+        "E_max": 708000,
+        "N_max": 7518250
+      },
+      "bounds_local": {
+        "x_min": -223.0,
+        "y_min": 264.0,
+        "x_max": 27.0,
+        "y_max": 514.0
+      },
+      "neighbors": {
+        "w": "t250_2830_30072",
+        "e": "t250_2832_30072",
+        "s": "t250_2831_30071",
+        "n": "t250_2831_30073"
+      },
+      "file": "tiles/t250_2831_30072.json",
+      "bytes": 249228,
+      "counts": {
+        "buildings": 85,
+        "trees": 114,
+        "bushes": 23,
+        "cars": 82
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2831_30072.h16",
+      "terrain_meta": "terrain/t250_2831_30072.json",
+      "elevation_range_m": {
+        "min": 886.6,
+        "max": 914.5
+      }
+    },
+    {
+      "id": "t250_2831_30073",
+      "i": 2831,
+      "j": 30073,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 707750,
+        "N_min": 7518250,
+        "E_max": 708000,
+        "N_max": 7518500
+      },
+      "bounds_local": {
+        "x_min": -223.0,
+        "y_min": 514.0,
+        "x_max": 27.0,
+        "y_max": 764.0
+      },
+      "neighbors": {
+        "w": "t250_2830_30073",
+        "e": "t250_2832_30073",
+        "s": "t250_2831_30072",
+        "n": null
+      },
+      "file": "tiles/t250_2831_30073.json",
+      "bytes": 111487,
+      "counts": {
+        "buildings": 21,
+        "trees": 875,
+        "bushes": 14,
+        "cars": 28
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2831_30073.h16",
+      "terrain_meta": "terrain/t250_2831_30073.json",
+      "elevation_range_m": {
+        "min": 888.5,
+        "max": 920.0
+      }
+    },
+    {
+      "id": "t250_2832_30068",
+      "i": 2832,
+      "j": 30068,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 708000,
+        "N_min": 7517000,
+        "E_max": 708250,
+        "N_max": 7517250
+      },
+      "bounds_local": {
+        "x_min": 27.0,
+        "y_min": -736.0,
+        "x_max": 277.0,
+        "y_max": -486.0
+      },
+      "neighbors": {
+        "w": "t250_2831_30068",
+        "e": "t250_2833_30068",
+        "s": null,
+        "n": "t250_2832_30069"
+      },
+      "file": "tiles/t250_2832_30068.json",
+      "bytes": 103225,
+      "counts": {
+        "buildings": 26,
+        "trees": 380,
+        "bushes": 16,
+        "cars": 43
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2832_30068.h16",
+      "terrain_meta": "terrain/t250_2832_30068.json",
+      "elevation_range_m": {
+        "min": 887.2,
+        "max": 899.7
+      }
+    },
+    {
+      "id": "t250_2832_30069",
+      "i": 2832,
+      "j": 30069,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 708000,
+        "N_min": 7517250,
+        "E_max": 708250,
+        "N_max": 7517500
+      },
+      "bounds_local": {
+        "x_min": 27.0,
+        "y_min": -486.0,
+        "x_max": 277.0,
+        "y_max": -236.0
+      },
+      "neighbors": {
+        "w": "t250_2831_30069",
+        "e": "t250_2833_30069",
+        "s": "t250_2832_30068",
+        "n": "t250_2832_30070"
+      },
+      "file": "tiles/t250_2832_30069.json",
+      "bytes": 173401,
+      "counts": {
+        "buildings": 68,
+        "trees": 480,
+        "bushes": 29,
+        "cars": 33
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2832_30069.h16",
+      "terrain_meta": "terrain/t250_2832_30069.json",
+      "elevation_range_m": {
+        "min": 885.1,
+        "max": 902.2
+      }
+    },
+    {
+      "id": "t250_2832_30070",
+      "i": 2832,
+      "j": 30070,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 708000,
+        "N_min": 7517500,
+        "E_max": 708250,
+        "N_max": 7517750
+      },
+      "bounds_local": {
+        "x_min": 27.0,
+        "y_min": -236.0,
+        "x_max": 277.0,
+        "y_max": 14.0
+      },
+      "neighbors": {
+        "w": "t250_2831_30070",
+        "e": "t250_2833_30070",
+        "s": "t250_2832_30069",
+        "n": "t250_2832_30071"
+      },
+      "file": "tiles/t250_2832_30070.json",
+      "bytes": 160954,
+      "counts": {
+        "buildings": 98,
+        "trees": 94,
+        "bushes": 38,
+        "cars": 77
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2832_30070.h16",
+      "terrain_meta": "terrain/t250_2832_30070.json",
+      "elevation_range_m": {
+        "min": 884.0,
+        "max": 909.5
+      }
+    },
+    {
+      "id": "t250_2832_30071",
+      "i": 2832,
+      "j": 30071,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 708000,
+        "N_min": 7517750,
+        "E_max": 708250,
+        "N_max": 7518000
+      },
+      "bounds_local": {
+        "x_min": 27.0,
+        "y_min": 14.0,
+        "x_max": 277.0,
+        "y_max": 264.0
+      },
+      "neighbors": {
+        "w": "t250_2831_30071",
+        "e": "t250_2833_30071",
+        "s": "t250_2832_30070",
+        "n": "t250_2832_30072"
+      },
+      "file": "tiles/t250_2832_30071.json",
+      "bytes": 211387,
+      "counts": {
+        "buildings": 96,
+        "trees": 42,
+        "bushes": 22,
+        "cars": 53
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2832_30071.h16",
+      "terrain_meta": "terrain/t250_2832_30071.json",
+      "elevation_range_m": {
+        "min": 882.4,
+        "max": 908.3
+      }
+    },
+    {
+      "id": "t250_2832_30072",
+      "i": 2832,
+      "j": 30072,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 708000,
+        "N_min": 7518000,
+        "E_max": 708250,
+        "N_max": 7518250
+      },
+      "bounds_local": {
+        "x_min": 27.0,
+        "y_min": 264.0,
+        "x_max": 277.0,
+        "y_max": 514.0
+      },
+      "neighbors": {
+        "w": "t250_2831_30072",
+        "e": "t250_2833_30072",
+        "s": "t250_2832_30071",
+        "n": "t250_2832_30073"
+      },
+      "file": "tiles/t250_2832_30072.json",
+      "bytes": 194283,
+      "counts": {
+        "buildings": 97,
+        "trees": 228,
+        "bushes": 44,
+        "cars": 68
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2832_30072.h16",
+      "terrain_meta": "terrain/t250_2832_30072.json",
+      "elevation_range_m": {
+        "min": 879.4,
+        "max": 897.0
+      }
+    },
+    {
+      "id": "t250_2832_30073",
+      "i": 2832,
+      "j": 30073,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 708000,
+        "N_min": 7518250,
+        "E_max": 708250,
+        "N_max": 7518500
+      },
+      "bounds_local": {
+        "x_min": 27.0,
+        "y_min": 514.0,
+        "x_max": 277.0,
+        "y_max": 764.0
+      },
+      "neighbors": {
+        "w": "t250_2831_30073",
+        "e": "t250_2833_30073",
+        "s": "t250_2832_30072",
+        "n": null
+      },
+      "file": "tiles/t250_2832_30073.json",
+      "bytes": 100382,
+      "counts": {
+        "buildings": 36,
+        "trees": 143,
+        "bushes": 10,
+        "cars": 41
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2832_30073.h16",
+      "terrain_meta": "terrain/t250_2832_30073.json",
+      "elevation_range_m": {
+        "min": 878.4,
+        "max": 910.8
+      }
+    },
+    {
+      "id": "t250_2833_30068",
+      "i": 2833,
+      "j": 30068,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 708250,
+        "N_min": 7517000,
+        "E_max": 708500,
+        "N_max": 7517250
+      },
+      "bounds_local": {
+        "x_min": 277.0,
+        "y_min": -736.0,
+        "x_max": 527.0,
+        "y_max": -486.0
+      },
+      "neighbors": {
+        "w": "t250_2832_30068",
+        "e": null,
+        "s": null,
+        "n": "t250_2833_30069"
+      },
+      "file": "tiles/t250_2833_30068.json",
+      "bytes": 47863,
+      "counts": {
+        "buildings": 7,
+        "trees": 646,
+        "bushes": 6,
+        "cars": 4
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2833_30068.h16",
+      "terrain_meta": "terrain/t250_2833_30068.json",
+      "elevation_range_m": {
+        "min": 890.3,
+        "max": 1007.2
+      }
+    },
+    {
+      "id": "t250_2833_30069",
+      "i": 2833,
+      "j": 30069,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 708250,
+        "N_min": 7517250,
+        "E_max": 708500,
+        "N_max": 7517500
+      },
+      "bounds_local": {
+        "x_min": 277.0,
+        "y_min": -486.0,
+        "x_max": 527.0,
+        "y_max": -236.0
+      },
+      "neighbors": {
+        "w": "t250_2832_30069",
+        "e": "t250_2834_30069",
+        "s": "t250_2833_30068",
+        "n": "t250_2833_30070"
+      },
+      "file": "tiles/t250_2833_30069.json",
+      "bytes": 212865,
+      "counts": {
+        "buildings": 123,
+        "trees": 275,
+        "bushes": 25,
+        "cars": 16
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2833_30069.h16",
+      "terrain_meta": "terrain/t250_2833_30069.json",
+      "elevation_range_m": {
+        "min": 885.2,
+        "max": 946.7
+      }
+    },
+    {
+      "id": "t250_2833_30070",
+      "i": 2833,
+      "j": 30070,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 708250,
+        "N_min": 7517500,
+        "E_max": 708500,
+        "N_max": 7517750
+      },
+      "bounds_local": {
+        "x_min": 277.0,
+        "y_min": -236.0,
+        "x_max": 527.0,
+        "y_max": 14.0
+      },
+      "neighbors": {
+        "w": "t250_2832_30070",
+        "e": "t250_2834_30070",
+        "s": "t250_2833_30069",
+        "n": "t250_2833_30071"
+      },
+      "file": "tiles/t250_2833_30070.json",
+      "bytes": 276501,
+      "counts": {
+        "buildings": 64,
+        "trees": 323,
+        "bushes": 33,
+        "cars": 84
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2833_30070.h16",
+      "terrain_meta": "terrain/t250_2833_30070.json",
+      "elevation_range_m": {
+        "min": 884.5,
+        "max": 890.3
+      }
+    },
+    {
+      "id": "t250_2833_30071",
+      "i": 2833,
+      "j": 30071,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 708250,
+        "N_min": 7517750,
+        "E_max": 708500,
+        "N_max": 7518000
+      },
+      "bounds_local": {
+        "x_min": 277.0,
+        "y_min": 14.0,
+        "x_max": 527.0,
+        "y_max": 264.0
+      },
+      "neighbors": {
+        "w": "t250_2832_30071",
+        "e": "t250_2834_30071",
+        "s": "t250_2833_30070",
+        "n": "t250_2833_30072"
+      },
+      "file": "tiles/t250_2833_30071.json",
+      "bytes": 225973,
+      "counts": {
+        "buildings": 108,
+        "trees": 478,
+        "bushes": 15,
+        "cars": 65
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2833_30071.h16",
+      "terrain_meta": "terrain/t250_2833_30071.json",
+      "elevation_range_m": {
+        "min": 879.2,
+        "max": 930.7
+      }
+    },
+    {
+      "id": "t250_2833_30072",
+      "i": 2833,
+      "j": 30072,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 708250,
+        "N_min": 7518000,
+        "E_max": 708500,
+        "N_max": 7518250
+      },
+      "bounds_local": {
+        "x_min": 277.0,
+        "y_min": 264.0,
+        "x_max": 527.0,
+        "y_max": 514.0
+      },
+      "neighbors": {
+        "w": "t250_2832_30072",
+        "e": "t250_2834_30072",
+        "s": "t250_2833_30071",
+        "n": "t250_2833_30073"
+      },
+      "file": "tiles/t250_2833_30072.json",
+      "bytes": 185664,
+      "counts": {
+        "buildings": 92,
+        "trees": 1810,
+        "bushes": 13,
+        "cars": 28
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2833_30072.h16",
+      "terrain_meta": "terrain/t250_2833_30072.json",
+      "elevation_range_m": {
+        "min": 879.9,
+        "max": 995.7
+      }
+    },
+    {
+      "id": "t250_2833_30073",
+      "i": 2833,
+      "j": 30073,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 708250,
+        "N_min": 7518250,
+        "E_max": 708500,
+        "N_max": 7518500
+      },
+      "bounds_local": {
+        "x_min": 277.0,
+        "y_min": 514.0,
+        "x_max": 527.0,
+        "y_max": 764.0
+      },
+      "neighbors": {
+        "w": "t250_2832_30073",
+        "e": null,
+        "s": "t250_2833_30072",
+        "n": null
+      },
+      "file": "tiles/t250_2833_30073.json",
+      "bytes": 38716,
+      "counts": {
+        "buildings": 2,
+        "trees": 1005,
+        "bushes": 0,
+        "cars": 4
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2833_30073.h16",
+      "terrain_meta": "terrain/t250_2833_30073.json",
+      "elevation_range_m": {
+        "min": 880.0,
+        "max": 988.8
+      }
+    },
+    {
+      "id": "t250_2834_30069",
+      "i": 2834,
+      "j": 30069,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 708500,
+        "N_min": 7517250,
+        "E_max": 708750,
+        "N_max": 7517500
+      },
+      "bounds_local": {
+        "x_min": 527.0,
+        "y_min": -486.0,
+        "x_max": 777.0,
+        "y_max": -236.0
+      },
+      "neighbors": {
+        "w": "t250_2833_30069",
+        "e": null,
+        "s": null,
+        "n": "t250_2834_30070"
+      },
+      "file": "tiles/t250_2834_30069.json",
+      "bytes": 37820,
+      "counts": {
+        "buildings": 6,
+        "trees": 507,
+        "bushes": 1,
+        "cars": 5
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2834_30069.h16",
+      "terrain_meta": "terrain/t250_2834_30069.json",
+      "elevation_range_m": {
+        "min": 889.0,
+        "max": 978.7
+      }
+    },
+    {
+      "id": "t250_2834_30070",
+      "i": 2834,
+      "j": 30070,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 708500,
+        "N_min": 7517500,
+        "E_max": 708750,
+        "N_max": 7517750
+      },
+      "bounds_local": {
+        "x_min": 527.0,
+        "y_min": -236.0,
+        "x_max": 777.0,
+        "y_max": 14.0
+      },
+      "neighbors": {
+        "w": "t250_2833_30070",
+        "e": null,
+        "s": "t250_2834_30069",
+        "n": "t250_2834_30071"
+      },
+      "file": "tiles/t250_2834_30070.json",
+      "bytes": 106605,
+      "counts": {
+        "buildings": 33,
+        "trees": 94,
+        "bushes": 17,
+        "cars": 16
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2834_30070.h16",
+      "terrain_meta": "terrain/t250_2834_30070.json",
+      "elevation_range_m": {
+        "min": 884.8,
+        "max": 893.1
+      }
+    },
+    {
+      "id": "t250_2834_30071",
+      "i": 2834,
+      "j": 30071,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 708500,
+        "N_min": 7517750,
+        "E_max": 708750,
+        "N_max": 7518000
+      },
+      "bounds_local": {
+        "x_min": 527.0,
+        "y_min": 14.0,
+        "x_max": 777.0,
+        "y_max": 264.0
+      },
+      "neighbors": {
+        "w": "t250_2833_30071",
+        "e": null,
+        "s": "t250_2834_30070",
+        "n": "t250_2834_30072"
+      },
+      "file": "tiles/t250_2834_30071.json",
+      "bytes": 105224,
+      "counts": {
+        "buildings": 56,
+        "trees": 933,
+        "bushes": 6,
+        "cars": 15
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2834_30071.h16",
+      "terrain_meta": "terrain/t250_2834_30071.json",
+      "elevation_range_m": {
+        "min": 880.5,
+        "max": 933.4
+      }
+    },
+    {
+      "id": "t250_2834_30072",
+      "i": 2834,
+      "j": 30072,
+      "ring": 0,
+      "bounds_utm23s": {
+        "E_min": 708500,
+        "N_min": 7518000,
+        "E_max": 708750,
+        "N_max": 7518250
+      },
+      "bounds_local": {
+        "x_min": 527.0,
+        "y_min": 264.0,
+        "x_max": 777.0,
+        "y_max": 514.0
+      },
+      "neighbors": {
+        "w": "t250_2833_30072",
+        "e": null,
+        "s": "t250_2834_30071",
+        "n": null
+      },
+      "file": "tiles/t250_2834_30072.json",
+      "bytes": 64331,
+      "counts": {
+        "buildings": 0,
+        "trees": 2115,
+        "bushes": 0,
+        "cars": 0
+      },
+      "heroes": [],
+      "terrain_h16": "terrain/t250_2834_30072.h16",
+      "terrain_meta": "terrain/t250_2834_30072.json",
+      "elevation_range_m": {
+        "min": 924.2,
+        "max": 1047.7
+      }
+    }
+  ],
+  "totals": {
+    "buildings": 1648,
+    "known_buildings": 8,
+    "campus_skip_buildings": 11,
+    "trees": 27668,
+    "bushes": 611,
+    "cars": 1127,
+    "tile_count": 32,
+    "bytes": 4543035
+  }
+}

@@ -17,6 +17,8 @@ O projeto começa pelo **Campus Alto**, com terreno real, prédios georreferenci
 
 **Versão 10.4 publicada** em `v10/`: https://svfaca.github.io/teresopolis-explorer/v10/
 
+**Versão 11 (protótipo) publicada** em `v11/`: https://svfaca.github.io/teresopolis-explorer/v11/ — streaming por tiles de 250 m em volta do Campus Alto, com cache LRU e o Campus Alto comprimido.
+
 A versão 9 continua em `index.html`: https://svfaca.github.io/teresopolis-explorer/
 
 Versões anteriores:
