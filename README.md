@@ -17,7 +17,7 @@ O projeto começa pelo **Campus Alto**, com terreno real, prédios georreferenci
 
 **Versão 10.4 publicada** em `v10/`: https://svfaca.github.io/teresopolis-explorer/v10/
 
-**Versão 11 (protótipo) publicada** em `v11/`: https://svfaca.github.io/teresopolis-explorer/v11/ — streaming por tiles de 250 m em volta do Campus Alto, com cache LRU e o Campus Alto comprimido.
+**Versão 11 (molde da cidade inteira) publicada** em `v11/`: https://svfaca.github.io/teresopolis-explorer/v11/ — base sem polimento de toda a cidade, com os 49 bairros do IBGE, 1.605 tiles de 250 m carregados por streaming com cache LRU, 52.423 prédios reais, 6.921 trechos de vias e o relevo Copernicus GLO-30 da Serra dos Órgãos.
 
 A versão 9 continua em `index.html`: https://svfaca.github.io/teresopolis-explorer/
 
