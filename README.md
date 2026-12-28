@@ -1,5 +1,7 @@
 # Teresópolis Explorer
 
+![Views](https://visitor-badge.laobi.icu/badge?page_id=svfaca.teresopolis-explorer&left_text=Views)
+
 Mapa 3D navegável de Teresópolis (RJ), construído com Three.js a partir de dados geográficos abertos: elevação **Copernicus GLO-30** refinada com as **curvas de nível do IBGE**, e edificações e vias do **OpenStreetMap**.
 
 ## Visão
