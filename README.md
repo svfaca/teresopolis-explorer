@@ -74,3 +74,9 @@ A modelagem procedural, os scripts de montagem/renderização e a integração d
 - **Gemini** ([@gemini-code-assist](https://github.com/apps/gemini-code-assist) — modelos 4 Helium, 3.8 Flash e 3.6 Flash): kit paramétrico da fachada frontal (`M1`–`M5`, `E1`, `E2`), áreas ao ar livre (`R3`, `R7`/`R8`, `R9`, `R10`) e scripts de preview.
 - **Qwen** ([@qwencoder](https://github.com/qwencoder) — Qwen 4 35B A3B): Clínica-Escola de Odontologia (`M3b`), entrada `E4`, blocos `B1`–`B10` e empacotamento do mundo.
 - **Hunyuan3D-2** ([Tencent-Hunyuan/Hunyuan3D-2](https://github.com/Tencent-Hunyuan/Hunyuan3D-2)): malha base da entrada `E5` do CESO (R. Maranhão).
+
+## Licença e Direitos Autorais
+
+Copyright © 2026 **Sávio Emmanuel**. Todos os direitos reservados (`All Rights Reserved`). Veja o arquivo [LICENSE](LICENSE).
+
+O código, a arquitetura, os modelos 3D originais e o design do **Teresópolis Explorer** não possuem licença open-source e não podem ser copiados, redistribuídos ou usados comercialmente sem autorização prévia por escrito. Dados geográficos e pacotes de terceiros (OSM, Copernicus, IBGE, Overture Maps, Open Buildings 2.5D e assets CC0) seguem suas licenças originais.
