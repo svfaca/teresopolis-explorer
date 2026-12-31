@@ -1,0 +1,113 @@
+{
+ "source": "© OpenStreetMap contributors (ODbL)",
+ "peaks": [
+  {
+   "name": "Dedo de Deus",
+   "ele": 1692.0,
+   "x": -3067.7,
+   "y": -4106.8
+  },
+  {
+   "name": "Polegar",
+   "ele": 1471.0,
+   "x": -2882.6,
+   "y": -3993.1
+  },
+  {
+   "name": "Primeiro Dedinho",
+   "ele": 1485.0,
+   "x": -3099.3,
+   "y": -4244.4
+  },
+  {
+   "name": "Segundo Dedinho",
+   "ele": 1503.0,
+   "x": -3134.2,
+   "y": -4323.7
+  },
+  {
+   "name": "Terceiro Dedinho",
+   "ele": 1500.0,
+   "x": -3164.6,
+   "y": -4403.2
+  },
+  {
+   "name": "Escalavrado",
+   "ele": 1406.0,
+   "x": -2731.5,
+   "y": -5034.6
+  },
+  {
+   "name": "Dedo de Nossa Senhora",
+   "ele": 1418.0,
+   "x": -3184.6,
+   "y": -4863.7
+  },
+  {
+   "name": "Cabeça de Peixe",
+   "ele": 1680.0,
+   "x": -3313.5,
+   "y": -3901.7
+  },
+  {
+   "name": "Nariz da Freira",
+   "ele": 1632.0,
+   "x": -6137.2,
+   "y": -4818.6
+  },
+  {
+   "name": "Pedra do Sino",
+   "ele": 2255.0,
+   "x": -5378.6,
+   "y": -2994.7
+  },
+  {
+   "name": "Agulha do Diabo",
+   "ele": 2050.0,
+   "x": -4547.1,
+   "y": -3241.6
+  },
+  {
+   "name": "Garrafão",
+   "ele": 1980.0,
+   "x": -5455.7,
+   "y": -3721.2
+  },
+  {
+   "name": "Pedra São Pedro",
+   "ele": 2177.0,
+   "x": -4633.8,
+   "y": -3085.3
+  },
+  {
+   "name": "Pedra do São João",
+   "ele": 2079.0,
+   "x": -4272.4,
+   "y": -3219.4
+  },
+  {
+   "name": "Pedra do Santo Antônio",
+   "ele": 1918.0,
+   "x": -3884.3,
+   "y": -3620.9
+  },
+  {
+   "name": "Pedra da Cruz",
+   "ele": 2014.0,
+   "x": -3944.2,
+   "y": -2482.5
+  },
+  {
+   "name": "Nariz do Frade",
+   "ele": 1977.0,
+   "x": -3685.7,
+   "y": -2577.8
+  },
+  {
+   "name": "Pedra do Papudo",
+   "ele": 2219.0,
+   "x": -4760.7,
+   "y": -2303.8
+  }
+ ]
+}

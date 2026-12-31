@@ -161,24 +161,7 @@
       "bairro": "Desconhecido",
       "glb": "hero/mirante_do_soberbo.glb",
       "exclude_bbox_local": null,
-      "exclude_polygon_local": [
-        [
-          -925.11,
-          -3222.61
-        ],
-        [
-          -791.55,
-          -3222.61
-        ],
-        [
-          -791.55,
-          -3041.36
-        ],
-        [
-          -925.11,
-          -3041.36
-        ]
-      ],
+      "exclude_polygon_local": [[-975,-3200],[-945,-3204],[-900,-3178],[-868,-3170],[-858,-3177],[-838,-3182],[-808,-3181],[-784,-3173],[-762,-3160],[-735,-3145],[-735,-3100],[-800,-3090],[-862,-3088],[-874,-3032],[-935,-3028],[-960,-3070],[-975,-3120]],
       "note": "Hero GLB do Mirante do Soberbo (estátua, mirante, guarda-corpo, barracas e muro de contenção).",
       "placement": {
         "position": [
